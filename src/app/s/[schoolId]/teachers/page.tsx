@@ -70,16 +70,18 @@ export default async function TeachersPage({
               </thead>
               <tbody>
                 {teachers.map((t) => (
-                  <tr key={t.id}>
-                    <Td className="font-medium">
-                      {fullName(t.firstName, t.lastName)}
-                      {t.userId ? (
-                        <Badge tone="info">Compte</Badge>
-                      ) : null}
+                  <tr key={t.id} className="hover:bg-slate-50/60 transition">
+                    <Td className="font-bold text-[#002b5b] text-sm">
+                      <div className="flex items-center gap-2">
+                        <span>{fullName(t.firstName, t.lastName)}</span>
+                        {t.userId ? (
+                          <Badge tone="info">Compte actif</Badge>
+                        ) : null}
+                      </div>
                     </Td>
-                    <Td>{t.specialty || "—"}</Td>
-                    <Td>{t.email || "—"}</Td>
-                    <Td>
+                    <Td className="text-xs font-semibold text-[#4b6485]">{t.specialty || "—"}</Td>
+                    <Td className="text-xs text-[#4b6485]">{t.email || "—"}</Td>
+                    <Td className="text-right">
                       <form
                         action={async () => {
                           "use server";
@@ -96,7 +98,7 @@ export default async function TeachersPage({
           )}
 
           <Card>
-            <h2 className="mb-4 text-lg font-semibold">Affectations</h2>
+            <h2 className="mb-4 text-lg font-bold text-[#002b5b]">Affectations des cours</h2>
             {assignments.length === 0 ? (
               <p className="text-sm text-muted">Aucune affectation.</p>
             ) : (
@@ -104,11 +106,11 @@ export default async function TeachersPage({
                 {assignments.map((a) => (
                   <li
                     key={a.id}
-                    className="flex items-center justify-between gap-2 rounded-lg bg-brand-soft px-3 py-2"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-line bg-[#f4f8fc] px-3.5 py-2.5 text-xs text-[#002b5b]"
                   >
                     <span>
-                      {fullName(a.teacher.firstName, a.teacher.lastName)} —{" "}
-                      {a.subject.name} / {a.class.name}
+                      <strong className="text-[#002b5b]">{fullName(a.teacher.firstName, a.teacher.lastName)}</strong> —{" "}
+                      <span className="font-semibold text-[#4b6485]">{a.subject.name} / {a.class.name}</span>
                     </span>
                     <form
                       action={async () => {
@@ -118,7 +120,7 @@ export default async function TeachersPage({
                     >
                       <ConfirmSubmit
                         message="Retirer cette affectation ?"
-                        className="text-lg leading-none"
+                        className="text-lg leading-none font-bold text-[#4b6485] hover:text-rose-600 transition"
                       >
                         ×
                       </ConfirmSubmit>

@@ -130,7 +130,7 @@ export async function inviteUserAction(schoolId: string, formData: FormData) {
   const password = String(formData.get("password") || "demo123");
   const role = String(formData.get("role") || "TEACHER") as SchoolRole;
   if (!email || !firstName || !lastName) return;
-  if (!["SCHOOL_ADMIN", "TEACHER", "PARENT"].includes(role)) return;
+  if (!["SCHOOL_ADMIN", "ADMIN", "DIRECTOR", "COMPTABLE", "TEACHER", "PARENT"].includes(role)) return;
 
   let user = await prisma.user.findUnique({ where: { email } });
   if (!user) {

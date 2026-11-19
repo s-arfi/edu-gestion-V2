@@ -43,9 +43,9 @@ export default async function CommunicationPage({
         actions={
           <Link
             href={`/s/${schoolId}/parents`}
-            className="text-sm font-medium text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-[#f4f8fc] px-3.5 py-1.5 text-xs font-semibold text-[#002b5b] hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20 transition"
           >
-            Gérer les parents
+            👥 Gérer les parents &rarr;
           </Link>
         }
       />
@@ -64,14 +64,14 @@ export default async function CommunicationPage({
             </thead>
             <tbody>
               {notifications.map((n) => (
-                <tr key={n.id}>
-                  <Td>{formatDate(n.createdAt)}</Td>
-                  <Td>
+                <tr key={n.id} className="hover:bg-slate-50/60 transition">
+                  <Td className="text-xs font-semibold text-[#4b6485]">{formatDate(n.createdAt)}</Td>
+                  <Td className="font-bold text-[#002b5b] text-sm">
                     {n.user.firstName} {n.user.lastName}
                   </Td>
                   <Td>
-                    <div className="font-medium">{n.title}</div>
-                    <div className="text-xs text-muted">{n.message}</div>
+                    <div className="font-bold text-sm text-[#002b5b]">{n.title}</div>
+                    <div className="text-xs text-[#4b6485] mt-0.5">{n.message}</div>
                   </Td>
                   <Td>
                     <Badge tone={n.read ? "success" : "warning"}>

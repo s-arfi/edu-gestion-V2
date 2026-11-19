@@ -32,6 +32,10 @@ export function round1(n: number) {
   return Math.round(n * 10) / 10;
 }
 
+export function round2(n: number) {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
 export const DAYS = [
   { value: 1, label: "Lundi" },
   { value: 2, label: "Mardi" },

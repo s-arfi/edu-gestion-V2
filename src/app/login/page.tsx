@@ -1,4 +1,4 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { LoginForm } from "@/components/login-form";
@@ -28,11 +28,13 @@ export default async function LoginPage() {
         <h2 id="login-title">Votre école.<br />Votre espace.</h2>
         <p className="school-login-intro">Connectez-vous pour retrouver votre quotidien scolaire.</p>
         <LoginForm />
-        <p className="school-login-help">Première connexion ou identifiants oubliés ?<br /><a href="mailto:groupe.scolaire@henrimoissan.net">Le secrétariat vous accompagne <span aria-hidden="true">→</span></a></p>
         <details className="school-login-demo"><summary>Essayer un compte de démonstration</summary><dl>
+          <div><dt>Directeur</dt><dd>directeur@ecole-demo.fr · demo123</dd></div>
+          <div><dt>Comptable</dt><dd>comptable@ecole-demo.fr · demo123</dd></div>
+          <div><dt>Administration</dt><dd>admin@ecole-demo.fr · demo123</dd></div>
           <div><dt>Professeur</dt><dd>prof@ecole-demo.fr · demo123</dd></div>
-          <div><dt>Direction</dt><dd>directeur@ecole-demo.fr · demo123</dd></div>
           <div><dt>Parent</dt><dd>parent@ecole-demo.fr · demo123</dd></div>
+          <div><dt>Élève</dt><dd>eleve@ecole-demo.fr · demo123</dd></div>
           <div><dt>Super administrateur</dt><dd>admin@school.app · admin123</dd></div>
         </dl></details>
       </div>

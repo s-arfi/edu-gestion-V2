@@ -63,28 +63,37 @@ export default async function ParentsPage({
               </thead>
               <tbody>
                 {parents.map((p) => (
-                  <tr key={p.id}>
-                    <Td className="font-medium">
+                  <tr key={p.id} className="hover:bg-slate-50/60 transition">
+                    <Td className="font-bold text-[#002b5b] text-sm">
                       {fullName(p.firstName, p.lastName)}
                     </Td>
                     <Td>
-                      <div>{p.email || "—"}</div>
-                      <div className="text-xs text-muted">
+                      <div className="text-xs font-medium text-[#002b5b]">{p.email || "—"}</div>
+                      <div className="text-[11px] text-[#4b6485]">
                         {p.phone || ""}
                       </div>
                     </Td>
                     <Td>
-                      {p.children
-                        .map((c) =>
-                          fullName(c.student.firstName, c.student.lastName)
-                        )
-                        .join(", ") || "—"}
+                      <div className="flex flex-wrap gap-1">
+                        {p.children.length === 0 ? (
+                          <span className="text-xs text-[#cbd5e1]">—</span>
+                        ) : (
+                          p.children.map((c) => (
+                            <span
+                              key={c.student.id}
+                              className="inline-flex rounded-lg border border-line bg-[#f4f8fc] px-2 py-0.5 text-xs font-semibold text-[#002b5b]"
+                            >
+                              {fullName(c.student.firstName, c.student.lastName)}
+                            </span>
+                          ))
+                        )}
+                      </div>
                     </Td>
                     <Td>
                       {p.userId ? (
                         <Badge tone="success">Actif</Badge>
                       ) : (
-                        <Badge>Sans compte</Badge>
+                        <Badge tone="neutral">Sans compte</Badge>
                       )}
                     </Td>
                   </tr>

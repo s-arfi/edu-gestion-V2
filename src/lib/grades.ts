@@ -1,5 +1,5 @@
 import { prisma } from "./prisma";
-import { round1 } from "./utils";
+import { round2 } from "./utils";
 
 /** Seuil d'alerte parent (moyenne générale /20). */
 export const PASSING_AVERAGE = 10;
@@ -22,7 +22,7 @@ export async function computeSubjectAverage(
     coefSum += g.coefficient;
   }
   if (coefSum === 0) return null;
-  return round1(weighted / coefSum);
+  return round2(weighted / coefSum);
 }
 
 export async function generateReportCard(params: {
@@ -60,7 +60,7 @@ export async function generateReportCard(params: {
       weighted += line.average * line.coefficient;
       coefSum += line.coefficient;
     }
-    generalAverage = coefSum ? round1(weighted / coefSum) : null;
+    generalAverage = coefSum ? round2(weighted / coefSum) : null;
   }
 
   const reportCard = await prisma.reportCard.upsert({

@@ -44,9 +44,9 @@ export default async function DocumentsPage({
         actions={
           <Link
             href={`/s/${schoolId}/bulletins`}
-            className="text-sm font-medium text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-[#f4f8fc] px-3.5 py-1.5 text-xs font-semibold text-[#002b5b] hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20 transition"
           >
-            {bulletins} bulletin(s)
+            📄 {bulletins} bulletin(s) &rarr;
           </Link>
         }
       />
@@ -65,16 +65,16 @@ export default async function DocumentsPage({
             </thead>
             <tbody>
               {documents.map((d) => (
-                <tr key={d.id}>
+                <tr key={d.id} className="hover:bg-slate-50/60 transition">
                   <Td>
-                    <div className="font-medium">{d.title}</div>
+                    <div className="font-bold text-sm text-[#002b5b]">{d.title}</div>
                     {d.note ? (
-                      <div className="text-xs text-muted">{d.note}</div>
+                      <div className="text-xs text-[#4b6485] mt-0.5">{d.note}</div>
                     ) : null}
                   </Td>
-                  <Td>{d.category}</Td>
-                  <Td>{formatDate(d.createdAt)}</Td>
-                  <Td>
+                  <Td className="text-xs font-semibold text-[#4b6485]">{d.category}</Td>
+                  <Td className="text-xs text-[#4b6485]">{formatDate(d.createdAt)}</Td>
+                  <Td className="text-right">
                     <form
                       action={async () => {
                         "use server";

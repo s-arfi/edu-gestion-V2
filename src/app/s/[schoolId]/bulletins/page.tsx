@@ -76,14 +76,14 @@ export default async function BulletinsPage({
               </thead>
               <tbody>
                 {reportCards.map((r) => (
-                  <tr key={r.id}>
-                    <Td>
+                  <tr key={r.id} className="hover:bg-slate-50/60 transition">
+                    <Td className="font-bold text-[#002b5b] text-sm">
                       {fullName(r.student.firstName, r.student.lastName)}
                     </Td>
-                    <Td>{r.term.name}</Td>
+                    <Td className="text-xs font-semibold text-[#4b6485]">{r.term.name}</Td>
                     <Td className="font-medium">
                       <span className="inline-flex flex-wrap items-center gap-2">
-                        {r.average != null ? `${r.average}/20` : "—"}
+                        <span className="font-bold text-[#002b5b]">{r.average != null ? `${r.average}/20` : "—"}</span>
                         {r.average != null && r.average < PASSING_AVERAGE ? (
                           <Badge tone="danger">Sous seuil</Badge>
                         ) : null}
@@ -94,13 +94,13 @@ export default async function BulletinsPage({
                         {r.published ? "Publié" : "Brouillon"}
                       </Badge>
                     </Td>
-                    <Td>
-                      <div className="flex gap-3">
+                    <Td className="text-right">
+                      <div className="flex items-center justify-end gap-2">
                         <Link
                           href={`/s/${schoolId}/bulletins/${r.id}`}
-                          className="text-sm font-medium text-brand hover:underline"
+                          className="inline-flex items-center gap-1 rounded-lg border border-line bg-[#f4f8fc] px-3 py-1.5 text-xs font-semibold text-[#002b5b] hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20 transition"
                         >
-                          Voir
+                          Voir le bulletin
                         </Link>
                         {!r.published ? (
                           <form
@@ -111,7 +111,7 @@ export default async function BulletinsPage({
                           >
                             <button
                               type="submit"
-                              className="text-sm text-brand hover:underline"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition cursor-pointer"
                             >
                               Publier
                             </button>

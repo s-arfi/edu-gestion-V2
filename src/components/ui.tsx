@@ -43,7 +43,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-line bg-surface/95 p-[var(--density-pad)] shadow-[var(--shadow)]",
+        "rounded-xl border border-line bg-surface p-[var(--density-pad)] shadow-sm",
         className
       )}
     >
@@ -154,7 +154,7 @@ export function Field({
 
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="-mx-1 overflow-x-auto rounded-2xl border border-line bg-surface shadow-[var(--shadow)] sm:mx-0">
+    <div className="-mx-1 overflow-x-auto rounded-xl border border-line bg-surface shadow-sm sm:mx-0">
       <table className="min-w-full text-left text-[length:var(--density-text)]">
         {children}
       </table>
@@ -164,7 +164,7 @@ export function Table({ children }: { children: ReactNode }) {
 
 export function Th({ children }: { children?: ReactNode }) {
   return (
-    <th className="whitespace-nowrap border-b border-line bg-brand-soft px-[var(--density-cell-x)] py-[var(--density-cell-y)] font-semibold text-brand">
+    <th className="whitespace-nowrap border-b border-line bg-brand-soft/70 px-[var(--density-cell-x)] py-3 font-semibold text-brand text-xs uppercase tracking-wider">
       {children}
     </th>
   );
@@ -180,7 +180,7 @@ export function Td({
   return (
     <td
       className={cn(
-        "border-b border-brand-soft px-[var(--density-cell-x)] py-[var(--density-cell-y)] align-middle text-foreground",
+        "border-b border-line/60 px-[var(--density-cell-x)] py-3.5 align-middle text-foreground",
         className
       )}
     >
@@ -197,11 +197,11 @@ export function Badge({
   tone?: "neutral" | "success" | "warning" | "danger" | "info";
 }) {
   const tones = {
-    neutral: "bg-[#eef5f2] text-muted",
-    success: "bg-accent-soft text-brand-deep",
-    warning: "bg-sun-soft text-[#92400e]",
-    danger: "bg-danger-soft text-danger",
-    info: "bg-sky-soft text-sky",
+    neutral: "bg-slate-50 text-slate-700 border border-slate-200",
+    success: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+    warning: "bg-amber-50 text-amber-800 border border-amber-200",
+    danger: "bg-rose-50 text-rose-700 border border-rose-200",
+    info: "bg-sky-50 text-sky-700 border border-sky-200",
   };
   return (
     <span

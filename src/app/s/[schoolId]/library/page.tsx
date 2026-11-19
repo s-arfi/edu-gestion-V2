@@ -52,12 +52,12 @@ export default async function LibraryPage({
             </thead>
             <tbody>
               {items.map((item) => (
-                <tr key={item.id}>
-                  <Td className="font-medium">{item.title}</Td>
-                  <Td>{item.author || "—"}</Td>
-                  <Td>{item.copies}</Td>
-                  <Td>{item.available}</Td>
-                  <Td>
+                <tr key={item.id} className="hover:bg-slate-50/60 transition">
+                  <Td className="font-bold text-[#002b5b] text-sm">{item.title}</Td>
+                  <Td className="text-xs font-semibold text-[#4b6485]">{item.author || "—"}</Td>
+                  <Td className="text-xs text-[#002b5b]">{item.copies}</Td>
+                  <Td className="text-xs font-bold text-emerald-700">{item.available}</Td>
+                  <Td className="text-right">
                     <form
                       action={async () => {
                         "use server";

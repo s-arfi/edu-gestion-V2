@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireSchoolAccess } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
+  Badge,
   Button,
   Card,
   Field,
@@ -112,9 +113,9 @@ export default async function GradesPage({
         actions={
           <Link
             href={`/s/${schoolId}/bulletins`}
-            className="text-sm font-medium text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-[#f4f8fc] px-3.5 py-1.5 text-xs font-semibold text-[#002b5b] hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20 transition"
           >
-            Bulletins
+            📄 Bulletins &rarr;
           </Link>
         }
       />
@@ -187,16 +188,18 @@ export default async function GradesPage({
               </thead>
               <tbody>
                 {grades.map((g) => (
-                  <tr key={g.id}>
-                    <Td>
+                  <tr key={g.id} className="hover:bg-slate-50/60 transition">
+                    <Td className="font-bold text-[#002b5b] text-sm">
                       {fullName(g.student.firstName, g.student.lastName)}
                     </Td>
-                    <Td>{g.type}</Td>
-                    <Td>{g.title || "—"}</Td>
-                    <Td className="font-medium">
-                      {g.score}/{g.maxScore}
+                    <Td className="text-xs font-semibold text-[#4b6485]">{g.type}</Td>
+                    <Td className="text-xs text-[#002b5b]">{g.title || "—"}</Td>
+                    <Td>
+                      <Badge tone={g.score / g.maxScore >= 0.5 ? "success" : "warning"}>
+                        {g.score} / {g.maxScore}
+                      </Badge>
                     </Td>
-                    <Td>{g.coefficient}</Td>
+                    <Td className="text-xs font-semibold text-[#4b6485]">{g.coefficient}</Td>
                     <Td>
                       <form
                         action={async () => {

@@ -55,16 +55,16 @@ export default async function ServicesPage({
             </thead>
             <tbody>
               {services.map((s) => (
-                <tr key={s.id}>
-                  <Td className="font-medium">{s.name}</Td>
+                <tr key={s.id} className="hover:bg-slate-50/60 transition">
+                  <Td className="font-bold text-[#002b5b] text-sm">{s.name}</Td>
                   <Td>
                     <Badge tone={s.kind === "transport" ? "info" : "success"}>
                       {s.kind === "transport" ? "Transport" : "Cantine"}
                     </Badge>
                   </Td>
-                  <Td>{s.detail || "—"}</Td>
-                  <Td>{s.price != null ? formatMoney(s.price) : "—"}</Td>
-                  <Td>
+                  <Td className="text-xs text-[#4b6485]">{s.detail || "—"}</Td>
+                  <Td className="text-xs font-bold text-[#002b5b]">{s.price != null ? formatMoney(s.price) : "—"}</Td>
+                  <Td className="text-right">
                     <form
                       action={async () => {
                         "use server";

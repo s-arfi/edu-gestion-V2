@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { requireSchoolAccess } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -13,7 +14,7 @@ import {
   findCurrentTerm,
   getClassRelevantSubjects,
 } from "@/lib/student-grades";
-import { round1 } from "@/lib/utils";
+import { round2 } from "@/lib/utils";
 
 export default async function StudentGradesPage({
   params,
@@ -91,8 +92,14 @@ export default async function StudentGradesPage({
     rows,
     evaluatedSubjectsCount,
     totalCoefficient: totalCoeff,
-    semesterAverage: semesterGrade,
   } = computeTermGradesSummary(subjects, grades);
+
+  // Moyenne officielle du semestre : UNIQUEMENT si le bulletin a été publié par l'enseignant / l'établissement
+  const publishedReportCard = reportCards.find((r) => r.termId === selectedTermId);
+  const publishedSemesterAverage =
+    publishedReportCard?.average !== null && publishedReportCard?.average !== undefined
+      ? publishedReportCard.average
+      : null;
 
   return (
     <div className="space-y-8">
@@ -127,59 +134,63 @@ export default async function StudentGradesPage({
       {/* Carte synthétique de la note du Semestre */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="border-l-4 border-l-[#002b5b] bg-gradient-to-br from-white to-[#f4f8fc]">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#3d5278]">
-            Note du {currentTerm?.name || "Semestre"}
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#4b6485]">
+            Moyenne officielle du {currentTerm?.name || "Semestre"}
           </p>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-4xl font-extrabold text-[#002b5b]">
-              {semesterGrade !== null ? `${semesterGrade}` : "—"}
+              {publishedSemesterAverage !== null ? `${round2(publishedSemesterAverage)}` : "—"}
             </span>
-            <span className="text-base font-bold text-[#3d5278]">/ 20</span>
+            {publishedSemesterAverage !== null ? (
+              <span className="text-base font-bold text-[#4b6485]">/ 20</span>
+            ) : null}
           </div>
-          <p className="mt-2 text-xs text-[#5a7199]">
-            Moyenne générale calculée avec coefficients
+          <p className="mt-2 text-xs text-[#4b6485]">
+            {publishedSemesterAverage !== null
+              ? "Moyenne officielle validée et publiée"
+              : "En attente de publication par le professeur"}
           </p>
         </Card>
 
         <Card className="border-l-4 border-l-[#8fe3cf]">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#3d5278]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#4b6485]">
             Matières évaluées
           </p>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-4xl font-bold text-[#0c2340]">
+            <span className="text-4xl font-extrabold text-[#002b5b]">
               {evaluatedSubjectsCount}
             </span>
-            <span className="text-xs text-[#3d5278]">/ {rows.length} matières</span>
+            <span className="text-xs font-medium text-[#4b6485]">/ {rows.length} matières</span>
           </div>
-          <p className="mt-2 text-xs text-[#5a7199]">Pour cette période</p>
+          <p className="mt-2 text-xs text-[#4b6485]">Pour cette période</p>
         </Card>
 
-        <Card className="border-l-4 border-l-[#264c93]">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#3d5278]">
+        <Card className="border-l-4 border-l-[#002b5b]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#4b6485]">
             Statut académique
           </p>
           <div className="mt-2">
-            {semesterGrade !== null ? (
+            {publishedSemesterAverage !== null ? (
               <Badge
                 tone={
-                  semesterGrade >= 14
+                  publishedSemesterAverage >= 14
                     ? "success"
-                    : semesterGrade >= 10
+                    : publishedSemesterAverage >= 10
                       ? "warning"
                       : "danger"
                 }
               >
-                {semesterGrade >= 14
+                {publishedSemesterAverage >= 14
                   ? "Très bon travail"
-                  : semesterGrade >= 10
+                  : publishedSemesterAverage >= 10
                     ? "Admis / Satisfaisant"
                     : "En difficulté"}
               </Badge>
             ) : (
-              <span className="text-sm text-[#3d5278]">En attente de notes</span>
+              <span className="text-sm font-semibold text-[#4b6485]">En attente de publication</span>
             )}
           </div>
-          <p className="mt-3 text-xs text-[#5a7199]">
+          <p className="mt-3 text-xs text-[#4b6485]">
             {enrollment?.class.name || "Élève"}
             {enrollment?.academicYear.name ? ` · ${enrollment.academicYear.name}` : ""}
           </p>
@@ -187,27 +198,27 @@ export default async function StudentGradesPage({
       </div>
 
       {/* Tableau récapitulatif : Matière, CC1, CC2, CC3, Moyenne générale */}
-      <Card className="p-0 overflow-hidden shadow-md border-[#b7c9e6]">
-        <div className="border-b border-[#d7efe8] bg-[#e5f8f3] px-6 py-4">
-          <h2 className="font-[family-name:var(--font-fraunces)] text-lg font-semibold text-[#002b5b]">
+      <Card className="p-0 overflow-hidden shadow-sm border-line">
+        <div className="border-b border-line bg-[#e5f8f3] px-6 py-4">
+          <h2 className="text-base font-bold text-[#002b5b]">
             Relevé des notes — {currentTerm?.name || "Semestre"}
           </h2>
-          <p className="text-xs text-[#3d5278]">
+          <p className="text-xs text-[#4b6485]">
             Contrôles continus et moyenne pondérée par matière
           </p>
         </div>
 
         {rows.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#5a7199]">
+          <div className="p-8 text-center text-sm text-[#4b6485]">
             Aucune matière configurée pour le moment.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#c9d7ee] bg-[#f4f8fc]">
+                <tr className="border-b border-line bg-[#f4f8fc]">
                   <th className="px-5 py-3.5 font-bold text-[#002b5b]">Matière</th>
-                  <th className="px-5 py-3.5 font-semibold text-[#3d5278]">Coefficient</th>
+                  <th className="px-5 py-3.5 font-semibold text-[#4b6485]">Coefficient</th>
                   <th className="px-5 py-3.5 font-semibold text-[#002b5b] text-center">
                     Contrôle Continu 1
                   </th>
@@ -227,89 +238,112 @@ export default async function StudentGradesPage({
                   const isEven = index % 2 === 0;
                   const slots = [r.cc1, r.cc2, r.cc3];
                   return (
-                    <tr
-                      key={r.subjectId}
-                      className={`border-b border-[#eef2f7] transition hover:bg-[#fbfdff] ${
-                        isEven ? "bg-white" : "bg-[#fcfdfe]"
-                      }`}
-                    >
-                      <td className="px-5 py-3.5 font-semibold text-[#0c2340]">
-                        <div>{r.subjectName}</div>
-                        {r.extraGrades.length > 0 ? (
-                          <div className="mt-1 flex flex-wrap gap-1">
-                            {r.extraGrades.map((eg, i) => (
+                    <Fragment key={r.subjectId}>
+                      <tr
+                        className={`border-b border-line/60 transition hover:bg-slate-50/60 ${
+                          isEven ? "bg-white" : "bg-[#fbfdff]"
+                        }`}
+                      >
+                        <td className="px-5 py-3.5 font-semibold text-[#002b5b]">
+                          <div>{r.subjectName}</div>
+                        </td>
+                        <td className="px-5 py-3.5 text-xs text-[#4b6485]">
+                          Coeff. {r.coefficient}
+                        </td>
+                        {slots.map((slot, slotIdx) => (
+                          <td key={slotIdx} className="px-5 py-3.5 text-center font-medium">
+                            {slot !== null ? (
                               <span
-                                key={i}
-                                className="rounded bg-[#eef5fc] px-1.5 py-0.5 text-[10px] font-medium text-[#264c93]"
+                                title={slot.title || slot.type}
+                                className="inline-block rounded-lg bg-[#f4f8fc] border border-line px-3 py-1 text-xs font-bold text-[#002b5b]"
                               >
-                                {eg.title || eg.type} : {eg.score20}/20
-                                {eg.coefficient !== 1 ? ` (×${eg.coefficient})` : ""}
+                                {slot.score20} / 20
                               </span>
-                            ))}
-                          </div>
-                        ) : null}
-                      </td>
-                      <td className="px-5 py-3.5 text-xs text-[#3d5278]">
-                        Coeff. {r.coefficient}
-                      </td>
-                      {slots.map((slot, slotIdx) => (
-                        <td key={slotIdx} className="px-5 py-3.5 text-center font-medium">
-                          {slot !== null ? (
-                            <span
-                              title={slot.title || slot.type}
-                              className="inline-block rounded-lg bg-[#f0f4fa] px-3 py-1 text-sm font-semibold text-[#0c2340]"
+                            ) : (
+                              <span className="text-slate-300 font-semibold">—</span>
+                            )}
+                          </td>
+                        ))}
+                        <td className="px-5 py-3.5 text-right font-bold">
+                          {r.average !== null ? (
+                            <Badge
+                              tone={
+                                r.average >= 12
+                                  ? "success"
+                                  : r.average >= 10
+                                    ? "warning"
+                                    : "danger"
+                              }
                             >
-                              {slot.score20} / 20
-                              {slot.coefficient !== 1 ? (
-                                <span className="ml-1 text-[10px] text-[#5a7199]">
-                                  (×{slot.coefficient})
+                              {r.average} / 20
+                            </Badge>
+                          ) : (
+                            <span className="text-slate-300 font-semibold">—</span>
+                          )}
+                        </td>
+                      </tr>
+
+                      {/* Lignes complémentaires automatiques si CC4, CC5 ou autre contrôle supplémentaire */}
+                      {r.extraGrades.map((eg, extraIdx) => (
+                        <tr
+                          key={`${r.subjectId}-extra-${extraIdx}`}
+                          className="border-b border-line/40 bg-[#f4f8fc]/80 transition hover:bg-[#eaf2fb]/60"
+                        >
+                          <td className="px-5 py-2.5 pl-8 text-xs font-semibold text-[#002b5b]">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[#002b5b] font-bold">↳</span>
+                              <span className="rounded-md bg-white border border-[#c9d7ee] px-2.5 py-0.5 text-xs font-bold text-[#002b5b] shadow-2xs">
+                                {eg.title || `Contrôle Continu ${4 + extraIdx}`}
+                              </span>
+                              <span className="rounded bg-white/80 border border-line px-1.5 py-0.2 text-[10px] text-[#4b6485]">
+                                Évaluation complémentaire
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-5 py-2.5 text-xs text-[#4b6485]">
+                            Coeff. {eg.coefficient}
+                          </td>
+                          <td colSpan={3} className="px-5 py-2.5 text-center">
+                            <span className="inline-block rounded-lg bg-white border border-[#8fe3cf] px-3.5 py-1 text-xs font-bold text-[#002b5b] shadow-2xs">
+                              {eg.score20} / 20
+                              {eg.maxScore !== 20 ? (
+                                <span className="ml-1.5 text-[10px] text-[#4b6485] font-normal">
+                                  (note brute : {eg.rawScore}/{eg.maxScore})
                                 </span>
                               ) : null}
                             </span>
-                          ) : (
-                            <span className="text-gray-400">—</span>
-                          )}
-                        </td>
+                          </td>
+                          <td className="px-5 py-2.5 text-right text-[11px] font-medium text-[#4b6485] italic">
+                            Inclus dans moyenne matière
+                          </td>
+                        </tr>
                       ))}
-                      <td className="px-5 py-3.5 text-right font-bold">
-                        {r.average !== null ? (
-                          <Badge
-                            tone={
-                              r.average >= 12
-                                ? "success"
-                                : r.average >= 10
-                                  ? "warning"
-                                  : "danger"
-                            }
-                          >
-                            {r.average} / 20
-                          </Badge>
-                        ) : (
-                          <span className="text-gray-400">—</span>
-                        )}
-                      </td>
-                    </tr>
+                    </Fragment>
                   );
                 })}
               </tbody>
             {/* Ligne en bas du tableau : Note du Semestre */}
             <tfoot>
-              <tr className="border-t-2 border-[#002b5b] bg-[#e5f8f3]/70">
+              <tr className="border-t-2 border-[#002b5b] bg-[#e5f8f3]/80">
                 <td
                   colSpan={2}
-                  className="px-5 py-4 font-bold text-[#002b5b] uppercase tracking-wider"
+                  className="px-5 py-4 font-bold text-[#002b5b] uppercase tracking-wider text-xs"
                 >
-                  Note du {currentTerm?.name || "Semestre"}
+                  Moyenne officielle du {currentTerm?.name || "Semestre"}
                 </td>
-                <td colSpan={3} className="px-5 py-4 text-xs text-[#3d5278] text-center">
-                  Total des coefficients : {totalCoeff}
+                <td colSpan={3} className="px-5 py-4 text-xs font-semibold text-[#002b5b] text-center">
+                  {publishedSemesterAverage !== null
+                    ? `Total des coefficients : ${totalCoeff}`
+                    : "Moyenne non calculée · En attente de publication par le professeur"}
                 </td>
                 <td className="px-5 py-4 text-right">
-                  <div className="inline-flex items-baseline gap-1 rounded-xl bg-[#002b5b] px-4 py-2 text-white shadow-sm">
-                    <span className="text-lg font-extrabold">
-                      {semesterGrade !== null ? `${semesterGrade}` : "—"}
+                  <div className="inline-flex items-baseline gap-1.5 rounded-lg bg-[#002b5b] px-4 py-2 text-white shadow-sm">
+                    <span className="text-base font-extrabold">
+                      {publishedSemesterAverage !== null ? `${round2(publishedSemesterAverage)}` : "—"}
                     </span>
-                    <span className="text-xs font-semibold text-[#8fe3cf]">/ 20</span>
+                    {publishedSemesterAverage !== null ? (
+                      <span className="text-xs font-semibold text-[#8fe3cf]">/ 20</span>
+                    ) : null}
                   </div>
                 </td>
               </tr>
@@ -320,8 +354,8 @@ export default async function StudentGradesPage({
       </Card>
 
       {/* Bulletins officiels */}
-      <div className="space-y-4 pt-4">
-        <h2 className="text-xl font-semibold text-[#0c2340]">
+      <div className="space-y-4 pt-2">
+        <h2 className="text-lg font-bold text-[#002b5b]">
           Bulletins officiels du semestre
         </h2>
         {reportCards.length === 0 ? (
@@ -329,31 +363,31 @@ export default async function StudentGradesPage({
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {reportCards.map((card) => (
-              <Card key={card.id} className="flex flex-col justify-between">
+              <Card key={card.id} className="flex flex-col justify-between hover:border-[#8fe3cf] transition">
                 <div>
                   <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-[#0c2340]">{card.term.name}</h3>
+                    <h3 className="font-bold text-[#002b5b]">{card.term.name}</h3>
                     <Badge tone="success">Publié</Badge>
                   </div>
-                  <p className="mt-1 text-xs text-[#3d5278]">
+                  <p className="mt-1 text-xs text-[#4b6485]">
                     Année {card.academicYear.name}
                   </p>
                   <div className="my-4">
-                    <span className="text-xs text-[#3d5278]">Moyenne générale :</span>
-                    <p className="text-2xl font-bold text-[#002b5b]">
-                      {card.average !== null ? `${round1(card.average)} / 20` : "—"}
+                    <span className="text-xs text-[#4b6485]">Moyenne générale :</span>
+                    <p className="text-2xl font-extrabold text-[#002b5b]">
+                      {card.average !== null ? `${round2(card.average)} / 20` : "—"}
                     </p>
                   </div>
                   {card.appreciation ? (
-                    <p className="text-xs italic text-[#5a7199]">
+                    <p className="text-xs italic text-[#4b6485]">
                       « {card.appreciation} »
                     </p>
                   ) : null}
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#e6eef8]">
+                <div className="mt-4 pt-3 border-t border-line">
                   <Link
                     href={`/s/${schoolId}/student/bulletins/${card.id}`}
-                    className="inline-block text-xs font-bold text-[#264c93] hover:underline"
+                    className="inline-block text-xs font-semibold text-[#002b5b] hover:underline"
                   >
                     Consulter et imprimer le bulletin &rarr;
                   </Link>

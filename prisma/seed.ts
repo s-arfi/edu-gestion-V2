@@ -44,7 +44,25 @@ async function main() {
     firstName: "Marie",
     lastName: "Dupont",
     schoolId: school.id,
+    role: "DIRECTOR",
+    passwordHash: demoHash,
+  });
+
+  await ensureUser({
+    email: "admin@ecole-demo.fr",
+    firstName: "Karim",
+    lastName: "Tazi",
+    schoolId: school.id,
     role: "SCHOOL_ADMIN",
+    passwordHash: demoHash,
+  });
+
+  await ensureUser({
+    email: "comptable@ecole-demo.fr",
+    firstName: "Rachid",
+    lastName: "El Amrani",
+    schoolId: school.id,
+    role: "COMPTABLE",
     passwordHash: demoHash,
   });
 
@@ -1036,6 +1054,8 @@ async function main() {
   console.log(`École Démo : ${students} élèves, ${teachersCount} enseignants, ${grades} notes, ${fees} frais`);
   console.log("SuperAdmin : admin@school.app / admin123");
   console.log("Directeur  : directeur@ecole-demo.fr / demo123");
+  console.log("Comptable  : comptable@ecole-demo.fr / demo123");
+  console.log("Admin      : admin@ecole-demo.fr / demo123");
   console.log("Enseignant : prof@ecole-demo.fr / demo123");
   console.log("Parent     : parent@ecole-demo.fr / demo123");
   console.log("Élève      : eleve@ecole-demo.fr / demo123");
@@ -1046,7 +1066,7 @@ async function ensureUser(params: {
   firstName: string;
   lastName: string;
   schoolId: string;
-  role: "SCHOOL_ADMIN" | "TEACHER" | "PARENT" | "STUDENT";
+  role: "SCHOOL_ADMIN" | "ADMIN" | "DIRECTOR" | "COMPTABLE" | "TEACHER" | "PARENT" | "STUDENT";
   passwordHash: string;
 }) {
   const user = await prisma.user.upsert({

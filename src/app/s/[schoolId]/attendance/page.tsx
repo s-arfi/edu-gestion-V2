@@ -115,40 +115,40 @@ export default async function AttendancePage({
 
       {/* Section validation des justificatifs d'absences */}
       {pendingJustifications.length > 0 && (
-        <div className="mb-8 rounded-2xl border-2 border-[#f59e0b] bg-[#fffbeb] p-5 shadow-sm space-y-3">
+        <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50/60 p-5 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="text-2xl">⏳</span>
+              <span className="text-xl">⏳</span>
               <div>
-                <h3 className="font-bold text-sm text-[#92400e]">
+                <h3 className="font-bold text-sm text-amber-900">
                   Justificatifs d&apos;absence en attente de validation ({pendingJustifications.length})
                 </h3>
-                <p className="text-xs text-[#b45309]">
+                <p className="text-xs text-amber-800">
                   Examinez les pièces jointes confidentielles et validez ou refusez la justification.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="divide-y divide-[#fde68a] bg-white rounded-xl border border-[#fde68a] overflow-hidden">
+          <div className="divide-y divide-amber-200/70 bg-white rounded-xl border border-amber-200 overflow-hidden shadow-xs">
             {pendingJustifications.map((item) => (
               <div
                 key={item.id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-amber-50/30 transition"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-[#0c2340]">
+                    <span className="font-bold text-sm text-[#002b5b]">
                       {fullName(item.student.firstName, item.student.lastName)}
                     </span>
-                    <span className="text-xs rounded-lg bg-[#e4ecf8] px-2 py-0.5 font-bold text-[#002b5b]">
+                    <span className="text-xs rounded-lg border border-line bg-[#f4f8fc] px-2 py-0.5 font-bold text-[#002b5b]">
                       {item.class.name}
                     </span>
                   </div>
-                  <p className="text-xs text-[#5a7199] mt-0.5">
+                  <p className="text-xs text-[#4b6485] mt-0.5">
                     📅 Absence du {formatDate(item.date)} ({item.time || "08h00 - 10h00"}) · {item.subject?.name || "Matière"}
                   </p>
-                  <p className="text-xs text-[#1a3d6e] font-semibold mt-1">
+                  <p className="text-xs text-[#002b5b] font-semibold mt-1">
                     Motif : {item.justificationType || "Certificat médical"}
                     {item.justificationComment ? ` (${item.justificationComment})` : ""}
                   </p>
@@ -160,7 +160,7 @@ export default async function AttendancePage({
                       href={`/api/s/${schoolId}/attendance/${item.id}/file`}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-xl border border-[#c9d7ee] bg-white px-3 py-1.5 text-xs font-bold text-[#002b5b] hover:bg-[#f0f4f9] transition inline-flex items-center gap-1.5"
+                      className="rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-[#002b5b] hover:bg-[#f4f8fc] transition inline-flex items-center gap-1.5 shadow-xs"
                     >
                       <span>🔒</span>
                       <span>Voir la pièce</span>
@@ -175,7 +175,7 @@ export default async function AttendancePage({
                   >
                     <button
                       type="submit"
-                      className="rounded-xl bg-[#00875a] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[#00704a] transition cursor-pointer"
+                      className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition cursor-pointer"
                     >
                       ✓ Valider
                     </button>
@@ -194,7 +194,7 @@ export default async function AttendancePage({
                   >
                     <button
                       type="submit"
-                      className="rounded-xl bg-[#be123c] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[#9f1239] transition cursor-pointer"
+                      className="rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-rose-700 transition cursor-pointer"
                     >
                       ✕ Refuser
                     </button>
@@ -306,11 +306,13 @@ export default async function AttendancePage({
               </thead>
               <tbody>
                 {recent.map((a) => (
-                  <tr key={a.id}>
-                    <Td>{formatDate(a.date)}</Td>
+                  <tr key={a.id} className="hover:bg-slate-50/60 transition">
+                    <Td className="text-xs font-semibold text-[#4b6485]">{formatDate(a.date)}</Td>
                     <Td>
-                      {fullName(a.student.firstName, a.student.lastName)}
-                      <div className="text-xs text-muted">
+                      <div className="font-bold text-sm text-[#002b5b]">
+                        {fullName(a.student.firstName, a.student.lastName)}
+                      </div>
+                      <div className="text-xs text-[#4b6485]">
                         {a.class.name}
                       </div>
                     </Td>
@@ -321,10 +323,10 @@ export default async function AttendancePage({
                             ? "danger"
                             : a.status === "LATE"
                               ? "warning"
-                              : "info"
+                              : "neutral"
                         }
                       >
-                        {a.status}
+                        {a.status === "ABSENT" ? "Absent" : a.status === "LATE" ? "Retard" : "Excusé"}
                       </Badge>
                     </Td>
                   </tr>

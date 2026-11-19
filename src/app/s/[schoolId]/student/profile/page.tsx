@@ -63,17 +63,17 @@ export default async function StudentProfilePage({
       />
 
       {/* Carte d'Identité Scolaire */}
-      <div className="flex flex-col gap-6 rounded-3xl bg-gradient-to-r from-[#002b5b] to-[#1a4a82] p-6 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-6 rounded-xl bg-gradient-to-r from-[#002b5b] to-[#1a4a82] p-6 text-white shadow-md border border-[#002b5b]/20 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#8fe3cf] font-[family-name:var(--font-fraunces)] text-3xl font-black text-[#002b5b] shadow-inner">
+          <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#8fe3cf] text-3xl font-bold text-[#002b5b] shadow-xs">
             {student.firstName[0]}
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-[family-name:var(--font-fraunces)] text-2xl font-bold sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-white">
                 {student.firstName} {student.lastName.toUpperCase()}
               </h1>
-              <span className="rounded-full bg-[#8fe3cf] px-2.5 py-0.5 text-xs font-black text-[#002b5b]">
+              <span className="rounded-full bg-[#8fe3cf] px-2.5 py-0.5 text-xs font-bold text-[#002b5b]">
                 Élève
               </span>
             </div>
@@ -88,7 +88,7 @@ export default async function StudentProfilePage({
           <Link href={`/s/${schoolId}/student/profile/password`}>
             <button
               type="button"
-              className="rounded-xl bg-[#8fe3cf] hover:bg-[#7ed1be] px-4 py-2 text-xs font-bold text-[#002b5b] transition active:scale-95 shadow-sm"
+              className="rounded-lg bg-[#8fe3cf] hover:bg-[#7ed1be] px-4 py-2 text-xs font-bold text-[#002b5b] transition active:scale-95 shadow-xs"
             >
               🔒 Modifier mon mot de passe
             </button>

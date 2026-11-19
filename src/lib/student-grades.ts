@@ -1,5 +1,5 @@
 import { prisma } from "./prisma";
-import { round1 } from "./utils";
+import { round1, round2 } from "./utils";
 
 export async function getClassRelevantSubjects(
   schoolId: string,
@@ -105,7 +105,7 @@ export function findCurrentTerm<
   return active || terms[0];
 }
 
-function matchesSlotNumber(title: string | null, num: 1 | 2 | 3): boolean {
+function matchesSlotNumber(title: string | null, num: number): boolean {
   if (!title) return false;
   const lower = title.toLowerCase();
   const patterns = [
@@ -137,7 +137,7 @@ export function computeTermGradesSummary(
     );
 
     const slots: SubjectGradeSlot[] = validGrades.map((g) => ({
-      score20: round1((g.score / g.maxScore) * 20),
+      score20: round2((g.score / g.maxScore) * 20),
       rawScore: g.score,
       maxScore: g.maxScore,
       coefficient: Number.isFinite(g.coefficient) && g.coefficient > 0 ? g.coefficient : 1,
@@ -145,12 +145,13 @@ export function computeTermGradesSummary(
       type: g.type,
     }));
 
-    // Assigner CC1, CC2, CC3 de manière déterministe sans jamais écraser une note
+    // Assigner CC1, CC2, CC3 de manière déterministe
     let cc1: SubjectGradeSlot | null = null;
     let cc2: SubjectGradeSlot | null = null;
     let cc3: SubjectGradeSlot | null = null;
     const assigned = new Set<number>();
 
+    // 1. Assigner d'abord les correspondances exactes CC1, CC2, CC3
     slots.forEach((slot, idx) => {
       if (!cc1 && matchesSlotNumber(slot.title, 1)) {
         cc1 = slot;
@@ -164,7 +165,19 @@ export function computeTermGradesSummary(
       }
     });
 
+    // 2. Si une évaluation est nommée CC4, CC5, etc. (numéro >= 4), elle va obligatoirement en extraGrades
+    // Elle ne doit JAMAIS squatter ou remplacer les colonnes CC1, CC2 ou CC3
     const extraGrades: SubjectGradeSlot[] = [];
+    slots.forEach((slot, idx) => {
+      if (assigned.has(idx)) return;
+      const isCC4Plus = [4, 5, 6, 7, 8, 9, 10].some((n) => matchesSlotNumber(slot.title, n));
+      if (isCC4Plus) {
+        extraGrades.push(slot);
+        assigned.add(idx);
+      }
+    });
+
+    // 3. Pour les autres notes sans numéro explicite (ex: sans titre précis)
     slots.forEach((slot, idx) => {
       if (assigned.has(idx)) return;
       if (!cc1) cc1 = slot;
@@ -183,12 +196,17 @@ export function computeTermGradesSummary(
       coefSum += gCoef;
     }
 
-    const average = coefSum > 0 ? round1(weighted / coefSum) : null;
+    const average = coefSum > 0 ? round2(weighted / coefSum) : null;
+
+    const effectiveCoefficient =
+      validGrades.length > 0 && Number.isFinite(validGrades[0].coefficient) && validGrades[0].coefficient > 0
+        ? validGrades[0].coefficient
+        : (Number.isFinite(sub.coefficient) && sub.coefficient > 0 ? sub.coefficient : 1);
 
     return {
       subjectId: sub.id,
       subjectName: sub.name,
-      coefficient: Number.isFinite(sub.coefficient) && sub.coefficient > 0 ? sub.coefficient : 1,
+      coefficient: effectiveCoefficient,
       cc1,
       cc2,
       cc3,
@@ -206,7 +224,7 @@ export function computeTermGradesSummary(
   );
 
   const semesterAverage =
-    totalCoefficient > 0 ? round1(totalWeighted / totalCoefficient) : null;
+    totalCoefficient > 0 ? round2(totalWeighted / totalCoefficient) : null;
 
   return {
     rows,

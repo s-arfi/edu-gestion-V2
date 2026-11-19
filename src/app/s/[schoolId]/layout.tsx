@@ -71,10 +71,12 @@ export default async function SchoolLayout({
   } else if (role === "PARENT") {
     items = [
       { href: `${base}/parent`, label: "Tableau de bord" },
-      { href: `${base}/parent/bulletins`, label: "Bulletins" },
+      { href: `${base}/parent/grades`, label: "Relevé de notes" },
+      { href: `${base}/parent/attendance`, label: "Absences & Justificatifs" },
+      { href: `${base}/parent/documents`, label: "Demande de documents" },
+      { href: `${base}/parent/bulletins`, label: "Bulletins officiels" },
       { href: `${base}/parent/schedule`, label: "Emploi du temps" },
-      { href: `${base}/parent/attendance`, label: "Absences" },
-      { href: `${base}/parent/payments`, label: "Paiements" },
+      { href: `${base}/parent/payments`, label: "Frais & Paiements" },
       {
         href: `${base}/parent/notifications`,
         label: unread ? `Notifications (${unread})` : "Notifications",
@@ -87,6 +89,25 @@ export default async function SchoolLayout({
       { href: `${base}/teacher/courses`, label: "Mes cours" },
       { href: `${base}/teacher/marks`, label: "Examens et notes" },
       { href: `${base}/teacher/students`, label: "Mes étudiants" },
+    ];
+  } else if (role === "DIRECTOR") {
+    items = [
+      { href: `${base}/director`, label: "Tableau de bord" },
+      { href: `${base}/director/pedagogy`, label: "Pilotage pédagogique" },
+      { href: `${base}/director/bulletins`, label: "Signature des bulletins" },
+      { href: `${base}/director/curriculum`, label: "Avancement des cours" },
+      { href: `${base}/director/finance`, label: "Supervision financière" },
+      { href: `${base}/director/teachers`, label: "Volume horaire RH" },
+      { href: `${base}/audit`, label: "Audit Logs & Sécurité" },
+    ];
+  } else if (role === "COMPTABLE") {
+    items = [
+      { href: `${base}/finance`, label: "Tableau de bord" },
+      { href: `${base}/finance/payments`, label: "Encaissements & Reçus" },
+      { href: `${base}/finance/expenses`, label: "Charges de l'école" },
+      { href: `${base}/finance/cash-register`, label: "Journal de caisse" },
+      { href: `${base}/finance/reminders`, label: "Relances d'impayés" },
+      { href: `${base}/finance/exports`, label: "Exports comptables" },
     ];
   } else {
     sections = [
@@ -101,10 +122,11 @@ export default async function SchoolLayout({
         title: "B. GESTION SCOLAIRE",
         items: [
           { href: `${base}/students`, label: "Élèves" },
+          { href: `${base}/students/import-export`, label: "Import / Export Élèves (CSV/Excel)" },
           { href: `${base}/admissions`, label: "Admissions et inscriptions" },
           { href: `${base}/subjects`, label: "Matières et programmes" },
+          { href: `${base}/subjects/import-export`, label: "Import / Export Matières (CSV/Excel)" },
           { href: `${base}/teachers`, label: "Enseignants et personnel" },
-
         ],
       },
       {
@@ -119,7 +141,8 @@ export default async function SchoolLayout({
       {
         title: "D. GESTION ADMINISTRATIVE",
         items: [
-          { href: `${base}/payments`, label: "Finances et paiements" },
+          { href: `${base}/payments`, label: "Supervision financière globale" },
+          { href: `${base}/finance`, label: "Accès Espace Comptable" },
           { href: `${base}/communication`, label: "Communication" },
           { href: `${base}/documents`, label: "Documents" },
           { href: `${base}/library`, label: "Bibliothèque" },
@@ -127,9 +150,11 @@ export default async function SchoolLayout({
         ],
       },
       {
-        title: "E. CONFIGURATION",
+        title: "E. CONFIGURATION & SÉCURITÉ",
         items: [
           { href: `${base}/users`, label: "Utilisateurs et permissions" },
+          { href: `${base}/audit`, label: "Permissions & Audit Logs" },
+          { href: `${base}/years`, label: "Années scolaires & Clôture" },
           { href: `${base}/settings`, label: "Paramètres de l'établissement" },
         ],
       },
@@ -137,13 +162,17 @@ export default async function SchoolLayout({
   }
 
   const roleLabel =
-    role === "SCHOOL_ADMIN"
-      ? "Administration"
-      : role === "TEACHER"
-        ? "Enseignant"
-        : role === "STUDENT"
-          ? "Élève"
-          : "Parent";
+    role === "COMPTABLE"
+      ? "Comptable"
+      : role === "DIRECTOR"
+        ? "Directeur"
+        : role === "SCHOOL_ADMIN" || role === "ADMIN"
+          ? "Administration"
+          : role === "TEACHER"
+            ? "Enseignant"
+            : role === "STUDENT"
+              ? "Élève"
+              : "Parent";
 
   const notificationsHref =
     role === "STUDENT"
@@ -153,7 +182,7 @@ export default async function SchoolLayout({
         : null;
 
   return (
-    <div className={`flex min-h-screen flex-col md:flex-row bg-[#f4f8fc]${role === "TEACHER" ? " teacher-shell" : ""}`}>
+    <div className="flex min-h-screen flex-col md:flex-row bg-[#f4f8fc]">
       <SchoolNav
         schoolId={schoolId}
         schoolName={access.school.name}
@@ -169,12 +198,22 @@ export default async function SchoolLayout({
         {/* Barre supérieure persistante (Desktop) avec cloche de notifications en haut à droite */}
         <header className="no-print hidden md:flex sticky top-0 z-30 h-16 w-full items-center justify-between border-b border-[#c9d7ee]/70 bg-white/80 px-6 backdrop-blur-md lg:px-10 shadow-2xs">
           <div className="flex items-center gap-3">
-            <span className="font-[family-name:var(--font-fraunces)] font-bold text-sm text-[#002b5b]">
+            <span className="font-bold text-sm text-[#002b5b]">
               {access.school.name}
             </span>
             <span className="text-slate-300">·</span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef5fc] px-2.5 py-0.5 text-xs font-bold text-[#002b5b]">
-              {role === "STUDENT" ? "🎒 Espace Élève" : roleLabel}
+              {role === "STUDENT"
+                ? "🎒 Espace Élève"
+                : role === "TEACHER"
+                  ? "👨‍🏫 Espace Enseignant"
+                  : role === "PARENT"
+                    ? "👨‍👩‍👧 Espace Parent"
+                    : role === "COMPTABLE"
+                      ? "💼 Espace Comptabilité"
+                      : role === "DIRECTOR"
+                        ? "🎓 Espace Direction"
+                        : "🏛️ Espace Administration"}
             </span>
           </div>
 

@@ -37,41 +37,43 @@ export default async function ParentBulletinsPage({
   });
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
-        title="Bulletins"
-        description="Bulletins publiés de vos enfants."
+        title="Bulletins scolaires"
+        description="Consultez et téléchargez les bulletins publiés de vos enfants."
       />
       {cards.length === 0 ? (
-        <EmptyState message="Aucun bulletin publié." />
+        <EmptyState message="Aucun bulletin publié pour le moment." />
       ) : (
         <Table>
           <thead>
             <tr>
               <Th>Élève</Th>
               <Th>Période</Th>
-              <Th>Moyenne</Th>
+              <Th>Moyenne générale</Th>
               <Th></Th>
             </tr>
           </thead>
           <tbody>
             {cards.map((c) => (
-              <tr key={c.id}>
-                <Td>{fullName(c.student.firstName, c.student.lastName)}</Td>
-                <Td>
+              <tr key={c.id} className="hover:bg-slate-50/60 transition">
+                <Td className="font-bold text-[#002b5b] text-sm">
+                  {fullName(c.student.firstName, c.student.lastName)}
+                </Td>
+                <Td className="text-xs font-medium text-[#4b6485]">
                   {c.term.name} · {c.academicYear.name}
                 </Td>
                 <Td>
-                  <Badge tone="success">
-                    {c.average != null ? `${c.average}/20` : "—"}
+                  <Badge tone={c.average != null && c.average >= 10 ? "success" : "warning"}>
+                    {c.average != null ? `${c.average} / 20` : "—"}
                   </Badge>
                 </Td>
-                <Td>
+                <Td className="text-right">
                   <Link
                     href={`/s/${schoolId}/parent/bulletins/${c.id}`}
-                    className="text-sm font-medium text-brand hover:underline"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-[#f4f8fc] px-3.5 py-1.5 text-xs font-semibold text-[#002b5b] hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20 transition"
                   >
-                    Consulter
+                    Consulter le bulletin →
                   </Link>
                 </Td>
               </tr>

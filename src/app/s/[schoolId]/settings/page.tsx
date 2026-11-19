@@ -19,9 +19,9 @@ export default async function SettingsPage({
         actions={
           <Link
             href={`/s/${schoolId}/years`}
-            className="text-sm font-medium text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-[#f4f8fc] px-3.5 py-1.5 text-xs font-semibold text-[#002b5b] hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20 transition"
           >
-            Années scolaires
+            📅 Années scolaires &rarr;
           </Link>
         }
       />

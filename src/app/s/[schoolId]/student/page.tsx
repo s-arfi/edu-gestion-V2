@@ -110,12 +110,22 @@ export default async function StudentDashboardPage({
   // Filtrage automatique des évaluations terminées
   const activeEvaluations = filterUpcomingEvaluations(upcomingEvaluations, now).slice(0, 3);
 
-  // Calcul unifié de la note générale du semestre actif
+  // Récupération de la note générale du semestre actif UNIQUEMENT si le bulletin a été publié par l'enseignant
   const currentTerm = findCurrentTerm(terms, now);
-  const currentTermGrades = currentTerm
-    ? grades.filter((g) => g.termId === currentTerm.id)
-    : grades;
-  const { semesterAverage } = computeTermGradesSummary(subjects, currentTermGrades);
+  const publishedReportCard = currentTerm
+    ? await prisma.reportCard.findFirst({
+        where: {
+          schoolId,
+          studentId: student.id,
+          termId: currentTerm.id,
+          published: true,
+        },
+      })
+    : null;
+  const semesterAverage =
+    publishedReportCard?.average !== null && publishedReportCard?.average !== undefined
+      ? publishedReportCard.average
+      : null;
 
   // Statistiques absences uniquement
   const unjustifiedAbsences = attendances.filter(
@@ -163,18 +173,18 @@ export default async function StudentDashboardPage({
   const recentGrades = grades.slice(0, 6);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* En-tête profil élève */}
-      <div className="flex flex-col gap-4 rounded-3xl bg-gradient-to-r from-[#002b5b] to-[#1a4a82] p-6 text-white shadow-lg sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8fe3cf] font-[family-name:var(--font-fraunces)] text-2xl font-bold text-[#002b5b]">
+      <div className="flex flex-col gap-4 rounded-xl bg-gradient-to-r from-[#002b5b] to-[#1a4a82] p-6 text-white shadow-md border border-[#002b5b]/20 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#8fe3cf] text-xl font-bold text-[#002b5b] shadow-xs">
             {student.firstName[0]}
           </span>
           <div>
-            <h1 className="font-[family-name:var(--font-fraunces)] text-2xl font-semibold sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-white">
               Bonjour, {student.firstName} 👋
             </h1>
-            <p className="text-sm text-[#8fe3cf]">
+            <p className="text-sm font-medium text-[#8fe3cf]">
               {enrollment
                 ? `Classe de ${enrollment.class.name} · Année ${enrollment.academicYear.name}`
                 : "Non inscrit à une classe"}
@@ -182,11 +192,11 @@ export default async function StudentDashboardPage({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <Link href={`/s/${schoolId}/student/evaluations`}>
             <Button
               variant="secondary"
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold"
+              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold rounded-lg transition"
             >
               📝 Examens & Évaluations
             </Button>
@@ -194,7 +204,7 @@ export default async function StudentDashboardPage({
           <Link href={`/s/${schoolId}/student/homework`}>
             <Button
               variant="secondary"
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold"
+              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold rounded-lg transition"
             >
               📝 Devoirs à rendre
             </Button>
@@ -202,7 +212,7 @@ export default async function StudentDashboardPage({
           <Link href={`/s/${schoolId}/student/courses`}>
             <Button
               variant="secondary"
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold"
+              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold rounded-lg transition"
             >
               📚 Mes cours
             </Button>
@@ -210,7 +220,7 @@ export default async function StudentDashboardPage({
           <Link href={`/s/${schoolId}/student/profile`}>
             <Button
               variant="secondary"
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold"
+              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold rounded-lg transition"
             >
               👤 Mon Profil
             </Button>
@@ -218,7 +228,7 @@ export default async function StudentDashboardPage({
           <Link href={`/s/${schoolId}/student/grades`}>
             <Button
               variant="secondary"
-              className="bg-[#8fe3cf] text-[#002b5b] border-transparent hover:bg-[#7ed1be] text-xs font-bold"
+              className="bg-[#8fe3cf] text-[#002b5b] border-transparent hover:bg-[#7ed1be] text-xs font-bold rounded-lg shadow-xs transition"
             >
               📊 Mes notes
             </Button>
@@ -229,28 +239,32 @@ export default async function StudentDashboardPage({
       {/* Cartes métriques */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Card className="flex flex-col justify-between border-l-4 border-l-[#002b5b]">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#3d5278]">
-            Note du Semestre
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#4b6485]">
+            Moyenne du Semestre
           </span>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-extrabold text-[#002b5b]">
               {semesterAverage !== null ? `${semesterAverage}` : "—"}
             </span>
-            <span className="text-sm font-medium text-[#3d5278]">/ 20</span>
+            {semesterAverage !== null ? (
+              <span className="text-sm font-medium text-[#4b6485]">/ 20</span>
+            ) : null}
           </div>
-          <span className="mt-2 text-xs text-[#5a7199]">
-            {currentTerm?.name || "Période en cours"}
+          <span className="mt-2 text-xs text-[#4b6485]">
+            {semesterAverage !== null
+              ? (currentTerm?.name || "Moyenne officielle publiée")
+              : "En attente de publication par l'enseignant"}
           </span>
         </Card>
 
         {/* Carte Cours Suivant */}
         <Card className="flex flex-col justify-between border-l-4 border-l-[#8fe3cf]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#3d5278]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#4b6485]">
               Cours suivant
             </span>
             {nextClass ? (
-              <span className="rounded-full bg-[#8fe3cf] px-2 py-0.5 text-[10px] font-bold text-[#002b5b]">
+              <span className="rounded-full bg-[#e5f8f3] border border-[#8fe3cf]/40 px-2 py-0.5 text-[10px] font-bold text-[#002b5b]">
                 {nextDayBadge}
               </span>
             ) : null}
@@ -258,15 +272,15 @@ export default async function StudentDashboardPage({
 
           {nextClass ? (
             <div className="my-1.5">
-              <div className="text-xl font-extrabold text-[#002b5b] leading-tight truncate">
+              <div className="text-lg font-bold text-[#002b5b] leading-tight truncate">
                 {nextClass.subject.name}
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#3d5278]">
-                <span className="font-bold text-[#264c93]">
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#4b6485]">
+                <span className="font-bold text-[#002b5b]">
                   ⏱️ {nextClass.timeSlot.startTime} - {nextClass.timeSlot.endTime}
                 </span>
                 {nextClass.room ? (
-                  <span className="rounded bg-[#f0f4fa] px-1.5 py-0.5 text-[11px] font-medium text-[#0c2340]">
+                  <span className="rounded bg-[#f4f8fc] border border-line px-1.5 py-0.5 text-[11px] font-medium text-[#002b5b]">
                     📍 {nextClass.room.name}
                   </span>
                 ) : null}
@@ -274,12 +288,12 @@ export default async function StudentDashboardPage({
             </div>
           ) : (
             <div className="my-1.5">
-              <span className="text-lg font-bold text-[#0c2340]">Aucun cours</span>
-              <p className="text-xs text-[#5a7199]">Pas de cours programmé</p>
+              <span className="text-lg font-bold text-[#002b5b]">Aucun cours</span>
+              <p className="text-xs text-[#4b6485]">Pas de cours programmé</p>
             </div>
           )}
 
-          <div className="text-xs text-[#5a7199] truncate">
+          <div className="text-xs text-[#4b6485] truncate">
             {nextClass ? (
               <>Prof. {fullName(nextClass.teacher.firstName, nextClass.teacher.lastName)}</>
             ) : (
@@ -288,38 +302,38 @@ export default async function StudentDashboardPage({
           </div>
         </Card>
 
-        <Card className="flex flex-col justify-between border-l-4 border-l-[#be123c]">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#3d5278]">
+        <Card className="flex flex-col justify-between border-l-4 border-l-rose-500">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#4b6485]">
             Mes Absences
           </span>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-[#9f1239]">
+            <span className="text-3xl font-extrabold text-rose-600">
               {attendances.length}
             </span>
-            <span className="text-xs text-[#3d5278]">
+            <span className="text-xs text-[#4b6485]">
               ({unjustifiedAbsences.length} non justif.)
             </span>
           </div>
           <Link
             href={`/s/${schoolId}/student/attendance`}
-            className="mt-2 text-xs font-semibold text-[#be123c] hover:underline"
+            className="mt-2 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline"
           >
             Consulter le relevé &rarr;
           </Link>
         </Card>
 
-        <Card className="flex flex-col justify-between border-l-4 border-l-[#264c93]">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#3d5278]">
+        <Card className="flex flex-col justify-between border-l-4 border-l-[#002b5b]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#4b6485]">
             Notifications
           </span>
           <div className="mt-2">
-            <span className="text-3xl font-bold text-[#0c2340]">
+            <span className="text-3xl font-extrabold text-[#002b5b]">
               {unreadNotifications}
             </span>
           </div>
           <Link
             href={`/s/${schoolId}/student/notifications`}
-            className="mt-2 text-xs font-semibold text-[#264c93] hover:underline"
+            className="mt-2 text-xs font-semibold text-[#002b5b] hover:underline"
           >
             Voir les alertes non lues &rarr;
           </Link>
@@ -327,21 +341,21 @@ export default async function StudentDashboardPage({
       </div>
 
       {/* Grille principale : Planning du jour + Dernières notes */}
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         {/* Planning du jour */}
         <Card>
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-[#0c2340]">
+              <h2 className="text-base font-bold text-[#002b5b]">
                 Cours de la journée ({todayLabel})
               </h2>
-              <p className="text-xs text-[#3d5278]">
+              <p className="text-xs text-[#4b6485]">
                 Votre planning pour aujourd&apos;hui
               </p>
             </div>
             <Link
               href={`/s/${schoolId}/student/schedule`}
-              className="text-xs font-semibold text-[#264c93] hover:underline"
+              className="text-xs font-semibold text-[#002b5b] hover:underline"
             >
               Semaine complète &rarr;
             </Link>
@@ -350,27 +364,27 @@ export default async function StudentDashboardPage({
           {todayClasses.length === 0 ? (
             <EmptyState message="Aucun cours programmé pour cette journée." />
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {todayClasses.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between rounded-xl border border-[#e6eef8] bg-[#fbfdff] p-3 transition hover:border-[#8fe3cf]"
+                  className="flex items-center justify-between rounded-xl border border-line bg-[#f8fafc] p-3 transition hover:border-[#8fe3cf] hover:bg-white"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="rounded-lg bg-[#e5f8f3] px-2.5 py-1 text-xs font-bold text-[#002b5b]">
+                    <span className="rounded-lg bg-[#e5f8f3] border border-[#8fe3cf]/40 px-2.5 py-1 text-xs font-bold text-[#002b5b]">
                       {item.timeSlot.startTime} - {item.timeSlot.endTime}
                     </span>
                     <div>
-                      <h3 className="font-semibold text-[#0c2340]">
+                      <h3 className="font-semibold text-sm text-[#002b5b]">
                         {item.subject.name}
                       </h3>
-                      <p className="text-xs text-[#3d5278]">
+                      <p className="text-xs text-[#4b6485]">
                         {fullName(item.teacher.firstName, item.teacher.lastName)}
                       </p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="rounded-md bg-[#eef2f7] px-2 py-0.5 text-xs font-medium text-[#0c2340]">
+                    <span className="rounded-md bg-white border border-line px-2 py-0.5 text-xs font-medium text-[#002b5b]">
                       {item.room?.name || "Salle non définie"}
                     </span>
                   </div>
@@ -384,16 +398,16 @@ export default async function StudentDashboardPage({
         <Card>
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-[#0c2340]">
+              <h2 className="text-base font-bold text-[#002b5b]">
                 Derniers Contrôles Continus
               </h2>
-              <p className="text-xs text-[#3d5278]">
+              <p className="text-xs text-[#4b6485]">
                 Évaluations récentes du semestre
               </p>
             </div>
             <Link
               href={`/s/${schoolId}/student/grades`}
-              className="text-xs font-semibold text-[#264c93] hover:underline"
+              className="text-xs font-semibold text-[#002b5b] hover:underline"
             >
               Relevé complet CC1, CC2, CC3 &rarr;
             </Link>
@@ -415,12 +429,12 @@ export default async function StudentDashboardPage({
                   const scoreOver20 =
                     g.maxScore > 0 ? (g.score / g.maxScore) * 20 : 0;
                   return (
-                    <tr key={g.id}>
-                      <Td className="font-medium text-[#0c2340]">
+                    <tr key={g.id} className="hover:bg-slate-50/60 transition-colors">
+                      <Td className="font-semibold text-[#002b5b]">
                         {g.subject.name}
                       </Td>
-                      <Td className="text-xs text-[#3d5278]">
-                        <span className="rounded bg-[#f0f4fa] px-2 py-0.5 font-medium text-[#264c93]">
+                      <Td className="text-xs text-[#4b6485]">
+                        <span className="rounded-md bg-[#eaf2fb] px-2 py-0.5 font-medium text-[#002b5b]">
                           {g.title || "Contrôle"}
                         </span>
                       </Td>
@@ -450,10 +464,10 @@ export default async function StudentDashboardPage({
       <Card>
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-[#0c2340]">
+            <h2 className="text-base font-bold text-[#002b5b]">
               Prochaines Évaluations & Contrôles programmés
             </h2>
-            <p className="text-xs text-[#3d5278]">
+            <p className="text-xs text-[#4b6485]">
               {enrollment
                 ? `Épreuves à venir pour votre classe (${enrollment.class.name})`
                 : "Aucune classe associée"}
@@ -461,14 +475,14 @@ export default async function StudentDashboardPage({
           </div>
           <Link
             href={`/s/${schoolId}/student/evaluations`}
-            className="text-xs font-semibold text-[#264c93] hover:underline"
+            className="text-xs font-semibold text-[#002b5b] hover:underline"
           >
             Calendrier complet &rarr;
           </Link>
         </div>
 
         {activeEvaluations.length === 0 ? (
-          <div className="rounded-xl bg-[#f4f8fc] p-6 text-center text-sm font-medium text-[#002b5b]">
+          <div className="rounded-xl bg-[#f4f8fc] border border-line p-6 text-center text-sm font-medium text-[#002b5b]">
             🎉 Aucune évaluation programmée pour le moment.
           </div>
         ) : (
@@ -476,24 +490,24 @@ export default async function StudentDashboardPage({
             {activeEvaluations.map((ev) => (
               <div
                 key={ev.id}
-                className="rounded-xl border border-[#c9d7ee] bg-[#fbfdff] p-3.5 space-y-2 hover:border-[#002b5b] transition shadow-xs"
+                className="rounded-xl border border-line bg-[#f8fafc] p-3.5 space-y-2 hover:border-[#8fe3cf] hover:bg-white transition shadow-2xs"
               >
                 <div className="flex items-center justify-between">
                   <span className="rounded-md bg-[#002b5b] px-2 py-0.5 text-[10px] font-bold text-white">
                     {ev.subject.name}
                   </span>
-                  <span className="text-[11px] font-bold text-[#be123c]">
+                  <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                     📅 {formatDate(ev.date)}
                   </span>
                 </div>
-                <h4 className="font-bold text-xs text-[#0c2340] line-clamp-1">
+                <h4 className="font-semibold text-xs text-[#002b5b] line-clamp-1">
                   {ev.title}
                 </h4>
-                <div className="flex items-center justify-between text-[11px] text-[#5a7199] border-t border-[#f0f4f9] pt-1.5">
+                <div className="flex items-center justify-between text-[11px] text-[#4b6485] border-t border-line/60 pt-1.5">
                   <span>
                     ⏱️ {ev.startTime ? `${ev.startTime} (${ev.durationMin}m)` : `${ev.durationMin} min`}
                   </span>
-                  <span>Coeff. {ev.coefficient}</span>
+                  <span className="font-medium text-[#002b5b]">Coeff. {ev.coefficient}</span>
                 </div>
               </div>
             ))}
@@ -505,23 +519,23 @@ export default async function StudentDashboardPage({
       <Card>
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-[#0c2340]">
+            <h2 className="text-base font-bold text-[#002b5b]">
               Dernières absences enregistrées
             </h2>
-            <p className="text-xs text-[#3d5278]">
+            <p className="text-xs text-[#4b6485]">
               Relevé avec date, heure et matière concernée
             </p>
           </div>
           <Link
             href={`/s/${schoolId}/student/attendance`}
-            className="text-xs font-semibold text-[#264c93] hover:underline"
+            className="text-xs font-semibold text-[#002b5b] hover:underline"
           >
             Toutes mes absences &rarr;
           </Link>
         </div>
 
         {attendances.length === 0 ? (
-          <div className="rounded-xl bg-[#d7f6ee]/40 p-6 text-center text-sm font-medium text-[#002b5b]">
+          <div className="rounded-xl bg-[#e5f8f3] border border-[#8fe3cf]/40 p-6 text-center text-sm font-semibold text-[#002b5b]">
             ✨ Aucune absence enregistrée. Bravo !
           </div>
         ) : (
@@ -544,14 +558,14 @@ export default async function StudentDashboardPage({
                 const timeDisplay = a.time || "Non précisée";
 
                 return (
-                  <tr key={a.id}>
-                    <Td className="font-semibold text-[#0c2340]">
+                  <tr key={a.id} className="hover:bg-slate-50/60 transition-colors">
+                    <Td className="font-semibold text-[#002b5b]">
                       {formatDate(a.date)}
                     </Td>
-                    <Td className="text-xs font-semibold text-[#264c93]">
+                    <Td className="text-xs font-semibold text-[#4b6485]">
                       ⏱️ {timeDisplay}
                     </Td>
-                    <Td className="font-bold text-[#0c2340]">
+                    <Td className="font-semibold text-[#002b5b]">
                       {subjectName}
                     </Td>
                     <Td>
@@ -563,11 +577,11 @@ export default async function StudentDashboardPage({
                     </Td>
                     <Td className="text-xs">
                       {a.justified || a.status === "EXCUSED" ? (
-                        <span className="font-semibold text-[#00875a]">
+                        <span className="font-semibold text-emerald-700">
                           ✓ {a.reason || "Justifiée"}
                         </span>
                       ) : (
-                        <span className="text-xs font-semibold text-[#be123c]">
+                        <span className="font-medium text-rose-600">
                           À faire justifier par vos parents
                         </span>
                       )}

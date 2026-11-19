@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect, notFound } from "next/navigation";
 import { createHash, randomBytes } from "crypto";
 import { cache } from "react";
 import bcrypt from "bcryptjs";
@@ -88,13 +89,13 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
 
 export async function requireUser() {
   const user = await getSessionUser();
-  if (!user) throw new Error("UNAUTHORIZED");
+  if (!user) redirect("/login");
   return user;
 }
 
 export async function requireSuperAdmin() {
   const user = await requireUser();
-  if (user.globalRole !== "SUPER_ADMIN") throw new Error("FORBIDDEN");
+  if (user.globalRole !== "SUPER_ADMIN") redirect("/login");
   return user;
 }
 
@@ -105,7 +106,7 @@ export async function requireSchoolAccess(
   const user = await requireUser();
   if (user.globalRole === "SUPER_ADMIN") {
     const school = await prisma.school.findUnique({ where: { id: schoolId } });
-    if (!school) throw new Error("NOT_FOUND");
+    if (!school) notFound();
     return { user, school, role: "SCHOOL_ADMIN" as SchoolRole };
   }
 
@@ -118,6 +119,26 @@ export async function requireSchoolAccess(
     include: { school: true },
   });
 
-  if (!membership) throw new Error("FORBIDDEN");
-  return { user, school: membership.school, role: membership.role };
+  if (membership) {
+    return { user, school: membership.school, role: membership.role };
+  }
+
+  // Si l'utilisateur n'a pas le rôle demandé pour cette page,
+  // on le redirige automatiquement vers son espace dédié selon son rôle réel
+  const userMembership = await prisma.membership.findFirst({
+    where: { userId: user.id, schoolId },
+    include: { school: true },
+  });
+
+  if (userMembership) {
+    if (userMembership.role === "STUDENT") redirect(`/s/${schoolId}/student`);
+    if (userMembership.role === "TEACHER") redirect(`/s/${schoolId}/teacher`);
+    if (userMembership.role === "PARENT") redirect(`/s/${schoolId}/parent`);
+    if (userMembership.role === "COMPTABLE") redirect(`/s/${schoolId}/finance`);
+    if (userMembership.role === "DIRECTOR") redirect(`/s/${schoolId}/director`);
+    redirect(`/s/${schoolId}`);
+  }
+
+  // Utilisateur sans aucun accès à cette école
+  redirect("/login");
 }

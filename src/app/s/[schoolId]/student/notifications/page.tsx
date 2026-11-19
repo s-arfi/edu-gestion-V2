@@ -61,10 +61,10 @@ export default async function StudentNotificationsPage({
           </thead>
           <tbody>
             {notifications.map((n) => (
-              <tr key={n.id} className={!n.read ? "bg-[#f4f8fc]/60 font-medium" : ""}>
-                <Td className="text-xs text-[#3d5278]">{formatDate(n.createdAt)}</Td>
+              <tr key={n.id} className={!n.read ? "bg-[#eaf2fb]/40 font-medium" : ""}>
+                <Td className="text-xs text-[#4b6485]">{formatDate(n.createdAt)}</Td>
                 <Td>
-                  <span className="rounded-lg bg-[#e4ecf8] px-2 py-0.5 text-xs font-semibold text-[#264c93]">
+                  <span className="rounded-md bg-[#eaf2fb] px-2 py-0.5 text-xs font-semibold text-[#002b5b]">
                     {n.type === "GRADE"
                       ? "Note"
                       : n.type === "SCHEDULE"
@@ -74,7 +74,7 @@ export default async function StudentNotificationsPage({
                           : "Général"}
                   </span>
                 </Td>
-                <Td className="font-semibold text-[#0c2340]">
+                <Td className="font-semibold text-[#002b5b]">
                   <div className="flex items-center gap-2">
                     {n.link ? (
                       <Link
@@ -89,7 +89,7 @@ export default async function StudentNotificationsPage({
                     {!n.read ? <Badge tone="info">Nouveau</Badge> : null}
                   </div>
                 </Td>
-                <Td className="text-sm text-[#3d5278]">{n.message}</Td>
+                <Td className="text-sm text-[#4b6485]">{n.message}</Td>
                 <Td>
                   {!n.read ? (
                     <form

@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { getTeacherWorkspace } from "@/lib/teacher";
 import { revalidatePath } from "next/cache";
+import { notifyParentsOfStudent, notifyUser } from "@/lib/notifications";
 
 export async function saveTeacherExam(schoolId: string, assignmentId: string, form: FormData) {
   try {
@@ -37,8 +38,50 @@ export async function saveTeacherExam(schoolId: string, assignmentId: string, fo
         if (existing) await tx.grade.update({ where: { id: existing.id }, data: { score: row.score } });
         else await tx.grade.create({ data: { schoolId, subjectId: assignment.subjectId, termId, type: "EXAMEN", title, maxScore, coefficient, score: row.score, studentId: row.studentId, createdById: teacher.userId } });
       }
+      if (coefficient && coefficient > 0) {
+        await tx.subject.update({
+          where: { id: assignment.subjectId },
+          data: { coefficient },
+        });
+      }
     });
+
+    // Envoi immédiat des notifications à chaque élève concerné et à ses parents
+    const studentsWithUsers = await prisma.student.findMany({
+      where: { id: { in: rows.map(r => r.studentId) } },
+      include: { user: true },
+    });
+
+    for (const row of rows) {
+      const student = studentsWithUsers.find(s => s.id === row.studentId);
+      if (!student) continue;
+
+      if (student.userId) {
+        await notifyUser({
+          schoolId,
+          userId: student.userId,
+          type: "GRADE",
+          title: `📊 Nouvelle note : ${row.score}/${maxScore}`,
+          message: `Votre professeur a publié une note de ${row.score}/${maxScore} en ${assignment.subject.name} (${title}).`,
+          link: `/s/${schoolId}/student/grades`,
+        });
+      }
+
+      await notifyParentsOfStudent({
+        schoolId,
+        studentId: row.studentId,
+        type: "GRADE",
+        title: `📊 Nouvelle note : ${student.firstName} ${student.lastName}`,
+        message: `Une note de ${row.score}/${maxScore} a été enregistrée en ${assignment.subject.name} pour l'examen "${title}".`,
+        link: `/s/${schoolId}/parent`,
+      });
+    }
+
     revalidatePath(`/s/${schoolId}`, "layout");
+    revalidatePath(`/s/${schoolId}/student`);
+    revalidatePath(`/s/${schoolId}/student/grades`);
+    revalidatePath(`/s/${schoolId}/student/notifications`);
+    revalidatePath(`/s/${schoolId}/parent`);
     return { success: `${rows.length} note(s) enregistrée(s) pour ${assignment.class.name}.`, title };
   } catch (e) { return { error: e instanceof Error ? e.message : "Enregistrement impossible." }; }
 }

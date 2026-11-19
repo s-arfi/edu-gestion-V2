@@ -39,48 +39,67 @@ export default async function ParentBulletinDetailPage({
   }
 
   return (
-    <div>
+    <div className="space-y-6">
       <Link
         href={`/s/${schoolId}/parent/bulletins`}
-        className="no-print mb-6 inline-block text-sm font-medium text-brand hover:underline"
+        className="no-print inline-flex items-center gap-1.5 text-sm font-semibold text-[#002b5b] hover:underline"
       >
-        ← Retour
+        ← Retour aux bulletins
       </Link>
-      <Card className="mx-auto max-w-3xl">
-        <div className="border-b border-line pb-4 text-center">
-          <h1 className="font-display text-2xl font-semibold text-brand">
+      <Card className="mx-auto max-w-3xl overflow-hidden border border-line bg-surface p-8 shadow-sm">
+        <div className="border-b border-line pb-6 text-center">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#8fe3cf]">Établissement scolaire</p>
+          <h1 className="mt-1 text-2xl font-extrabold text-[#002b5b]">
             {school.name}
           </h1>
-          <p className="mt-1 text-sm text-muted">
-            Bulletin — {card!.term.name} — {card!.academicYear.name}
+          <p className="mt-1 text-sm font-medium text-[#4b6485]">
+            Bulletin de notes officiel · {card!.term.name} · {card!.academicYear.name}
           </p>
         </div>
-        <p className="mt-6 font-medium">
-          {fullName(card!.student.firstName, card!.student.lastName)}
-        </p>
-        <table className="mt-6 w-full text-sm">
-          <thead>
-            <tr className="border-b text-left text-muted">
-              <th className="py-2">Matière</th>
-              <th className="py-2">Coef</th>
-              <th className="py-2">Moyenne</th>
-            </tr>
-          </thead>
-          <tbody>
-            {card!.lines.map((line) => (
-              <tr key={line.id} className="border-b border-line">
-                <td className="py-2">{line.subject.name}</td>
-                <td className="py-2">{line.coefficient}</td>
-                <td className="py-2 font-medium">{line.average}/20</td>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-[#f4f8fc] p-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#4b6485]">Élève</p>
+            <p className="text-base font-bold text-[#002b5b]">
+              {fullName(card!.student.firstName, card!.student.lastName)}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#4b6485]">Matricule</p>
+            <p className="text-sm font-bold text-[#002b5b]">
+              {card!.student.matricule || "—"}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-6 overflow-x-auto rounded-xl border border-line">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-[#f8fafc] text-[#4b6485] border-b border-line">
+              <tr>
+                <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider">Matière</th>
+                <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider text-center">Coefficient</th>
+                <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider text-right">Moyenne</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="mt-6 flex justify-between rounded-lg bg-brand-soft px-4 py-3">
-          <span>Moyenne générale</span>
-          <strong>
-            {card!.average != null ? `${card!.average}/20` : "—"}
-          </strong>
+            </thead>
+            <tbody>
+              {card!.lines.map((line) => (
+                <tr key={line.id} className="border-b border-line hover:bg-slate-50/60 transition">
+                  <td className="px-4 py-3.5 font-semibold text-[#002b5b]">{line.subject.name}</td>
+                  <td className="px-4 py-3.5 text-center text-xs text-[#4b6485]">{line.coefficient}</td>
+                  <td className="px-4 py-3.5 text-right font-bold text-[#002b5b]">
+                    {line.average != null ? `${line.average} / 20` : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="mt-6 flex items-center justify-between rounded-xl border border-[#8fe3cf]/40 bg-[#e5f8f3]/60 px-5 py-4">
+          <span className="font-bold text-[#002b5b]">Moyenne générale</span>
+          <span className="text-xl font-extrabold text-[#002b5b]">
+            {card!.average != null ? `${card!.average} / 20` : "—"}
+          </span>
         </div>
       </Card>
     </div>

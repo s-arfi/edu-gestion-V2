@@ -105,17 +105,17 @@ export default async function SchedulePage({
       {timeSlots.length === 0 ? (
         <EmptyState message="Aucun créneau horaire configuré." />
       ) : (
-        <div className="mb-8 overflow-x-auto rounded-xl border border-line bg-white">
+        <div className="mb-8 overflow-x-auto rounded-xl border border-line bg-white shadow-xs">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="bg-brand-soft">
-                <th className="border-b border-line px-3 py-2 text-left">
+              <tr className="bg-[#f8fafc]">
+                <th className="border-b border-line px-3 py-3 text-left font-semibold text-xs uppercase tracking-wider text-[#4b6485]">
                   Créneau
                 </th>
                 {DAYS.map((d) => (
                   <th
                     key={d.value}
-                    className="border-b border-line px-3 py-2 text-left"
+                    className="border-b border-line px-3 py-3 text-left font-semibold text-xs uppercase tracking-wider text-[#4b6485]"
                   >
                     {d.label}
                   </th>
@@ -124,8 +124,8 @@ export default async function SchedulePage({
             </thead>
             <tbody>
               {timeSlots.map((slot) => (
-                <tr key={slot.id}>
-                  <td className="border-b border-line px-3 py-2 font-medium text-muted">
+                <tr key={slot.id} className="border-b border-line">
+                  <td className="px-3 py-3 font-bold text-xs text-[#002b5b] bg-[#f8fafc]/40 whitespace-nowrap">
                     {slot.label}
                   </td>
                   {DAYS.map((d) => {
@@ -136,21 +136,21 @@ export default async function SchedulePage({
                     return (
                       <td
                         key={d.value}
-                        className="border-b border-line px-2 py-2 align-top"
+                        className="min-w-[130px] p-2 align-top"
                       >
                         {cell ? (
-                          <div className="rounded-lg bg-brand-soft p-2 text-xs text-brand">
-                            <div className="font-semibold">
+                          <div className="rounded-xl border border-line border-l-4 border-l-[#002b5b] bg-[#f4f8fc] p-2.5 text-xs shadow-xs">
+                            <div className="font-bold text-[#002b5b]">
                               {cell.subject.name}
                             </div>
-                            <div>{cell.class.name}</div>
-                            <div className="text-brand/80">
+                            <div className="text-[11px] font-semibold text-[#4b6485]">{cell.class.name}</div>
+                            <div className="text-[11px] text-[#64748b]">
                               {fullName(
                                 cell.teacher.firstName,
                                 cell.teacher.lastName
                               )}
                             </div>
-                            {cell.room ? <div>{cell.room.name}</div> : null}
+                            {cell.room ? <div className="text-[10px] text-[#64748b] mt-0.5">📍 {cell.room.name}</div> : null}
                             {role === "SCHOOL_ADMIN" ? (
                               <form
                                 action={async () => {
@@ -160,14 +160,14 @@ export default async function SchedulePage({
                                     cell.id
                                   );
                                 }}
-                                className="mt-1"
+                                className="mt-1.5 pt-1 border-t border-line"
                               >
                                 <ConfirmSubmit message="Confirmer ce retrait ?">Retirer</ConfirmSubmit>
                               </form>
                             ) : null}
                           </div>
                         ) : (
-                          <span className="text-line-strong">—</span>
+                          <span className="text-xs text-[#cbd5e1]">—</span>
                         )}
                       </td>
                     );

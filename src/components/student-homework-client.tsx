@@ -179,11 +179,11 @@ export function StudentHomeworkClient({
             return (
               <div
                 key={h.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#c9d7ee] bg-white p-5 shadow-xs hover:border-[#002b5b] hover:shadow-md transition space-y-4"
+                className="flex flex-col justify-between rounded-xl border border-line bg-white p-5 shadow-xs hover:border-[#8fe3cf] hover:shadow-md transition space-y-4"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 border-b border-[#eef2f7] pb-3">
-                    <span className="rounded-lg bg-[#e0ecff] px-2.5 py-1 text-xs font-bold text-[#002b5b]">
+                  <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-3">
+                    <span className="rounded-lg bg-[#eaf2fb] px-2.5 py-1 text-xs font-bold text-[#002b5b]">
                       📚 {h.subjectName}
                     </span>
                     <span
@@ -193,17 +193,17 @@ export function StudentHomeworkClient({
                     </span>
                   </div>
 
-                  <h3 className="font-extrabold text-[#0c2340] text-base mt-3">
+                  <h3 className="font-bold text-[#002b5b] text-base mt-3">
                     {h.title}
                   </h3>
 
                   {h.description && (
-                    <p className="text-xs text-[#3d5278] mt-2 whitespace-pre-line leading-relaxed bg-[#f8fafc] p-3 rounded-xl border border-[#eef2f7]">
+                    <p className="text-xs text-[#4b6485] mt-2 whitespace-pre-line leading-relaxed bg-[#f8fafc] p-3 rounded-lg border border-line/60">
                       {h.description}
                     </p>
                   )}
 
-                  <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#5a7199]">
+                  <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#4b6485]">
                     <span>👨‍🏫 Prof. {h.teacherName}</span>
                     <span>📅 Pour le {formatDate(h.dueDate)}</span>
                   </div>
@@ -214,11 +214,11 @@ export function StudentHomeworkClient({
                         href={`/api/s/${schoolId}/homework/${h.id}/file`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#264c93] hover:underline bg-[#f0f4f9] px-3 py-1.5 rounded-lg border border-[#c9d7ee]"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#002b5b] hover:underline bg-[#f4f8fc] px-3 py-1.5 rounded-lg border border-line"
                       >
                         <span>📎 Sujet joint par le professeur</span>
                         {h.fileName && (
-                          <span className="text-[10px] text-[#5a7199]">({h.fileName})</span>
+                          <span className="text-[10px] text-[#4b6485]">({h.fileName})</span>
                         )}
                       </a>
                     </div>
@@ -226,14 +226,14 @@ export function StudentHomeworkClient({
                 </div>
 
                 {/* État de rendu & Bouton d'action */}
-                <div className="border-t border-[#eef2f7] pt-3">
+                <div className="border-t border-line/60 pt-3">
                   {isSubmitted ? (
                     <div className="flex items-center justify-between gap-2">
                       <div className="text-xs">
-                        <span className="inline-block rounded-full bg-[#d7f6ee] px-2.5 py-0.5 text-xs font-bold text-[#00875a] border border-[#8fe3cf]">
+                        <span className="inline-block rounded-full bg-[#e5f8f3] px-2.5 py-0.5 text-xs font-bold text-[#002b5b] border border-[#8fe3cf]">
                           ✓ Devoir rendu
                         </span>
-                        <p className="text-[11px] text-[#5a7199] mt-1">
+                        <p className="text-[11px] text-[#4b6485] mt-1">
                           Le {formatDate(h.submission!.submittedAt)}
                           {h.submission?.fileName ? ` · ${h.submission.fileName}` : ""}
                         </p>
@@ -242,7 +242,7 @@ export function StudentHomeworkClient({
                       <button
                         type="button"
                         onClick={() => setSelectedHomework(h)}
-                        className="rounded-xl border border-[#c9d7ee] px-3 py-1.5 text-xs font-bold text-[#002b5b] hover:bg-[#f0f4f9] transition"
+                        className="rounded-lg border border-line px-3 py-1.5 text-xs font-semibold text-[#002b5b] hover:bg-[#f4f8fc] transition"
                       >
                         Rendre à nouveau
                       </button>
@@ -251,7 +251,7 @@ export function StudentHomeworkClient({
                     <button
                       type="button"
                       onClick={() => setSelectedHomework(h)}
-                      className="w-full rounded-xl bg-[#002b5b] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1a4a82] active:scale-95 transition flex items-center justify-center gap-2"
+                      className="w-full rounded-lg bg-[#002b5b] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1a4a82] active:scale-95 transition flex items-center justify-center gap-2"
                     >
                       <span>📤</span>
                       <span>Déposer mon devoir (PDF, photo, document)</span>
@@ -267,7 +267,7 @@ export function StudentHomeworkClient({
       {/* Modal de téléversement du devoir */}
       {selectedHomework && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-[#c9d7ee] space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-2xl border border-line space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between border-b border-[#eef2f7] pb-3">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#5a7199]">

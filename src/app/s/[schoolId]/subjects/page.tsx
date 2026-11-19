@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireSchoolAccess } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
@@ -35,6 +36,14 @@ export default async function SubjectsPage({
       <PageHeader
         title="Matières et programmes"
         description="Matières, codes et coefficients (notes sur 20)."
+        actions={
+          <Link
+            href={`/s/${schoolId}/subjects/import-export`}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-50 text-[#002b5b] border border-sky-200 hover:bg-sky-100 transition"
+          >
+            <span>📥 Import / Export Masse</span>
+          </Link>
+        }
       />
       <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
         <div>
@@ -52,11 +61,11 @@ export default async function SubjectsPage({
               </thead>
               <tbody>
                 {subjects.map((s) => (
-                  <tr key={s.id}>
-                    <Td className="font-medium">{s.name}</Td>
-                    <Td>{s.code || "—"}</Td>
-                    <Td>{s.coefficient}</Td>
-                    <Td>
+                  <tr key={s.id} className="hover:bg-slate-50/60 transition">
+                    <Td className="font-bold text-[#002b5b] text-sm">{s.name}</Td>
+                    <Td className="text-xs font-semibold text-[#4b6485]">{s.code || "—"}</Td>
+                    <Td className="text-xs font-bold text-[#002b5b]">{s.coefficient}</Td>
+                    <Td className="text-right">
                       <form
                         action={async () => {
                           "use server";

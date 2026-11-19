@@ -72,21 +72,23 @@ export default async function ParentSchedulePage({
             });
 
             return (
-              <div key={student.id}>
-                <h2 className="mb-3 font-semibold">
-                  {fullName(student.firstName, student.lastName)} —{" "}
-                  {enrollment.class.name}
-                </h2>
+              <Card key={student.id} className="p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+                  <h2 className="text-lg font-bold text-[#002b5b]">
+                    {fullName(student.firstName, student.lastName)} — {enrollment.class.name}
+                  </h2>
+                  <span className="text-xs font-semibold text-[#4b6485]">Planning hebdomadaire</span>
+                </div>
                 {timeSlots.length === 0 ? (
-                  <EmptyState message="Pas de créneaux." />
+                  <EmptyState message="Aucun créneau configuré." />
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-line bg-white">
+                  <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-xs">
                     <table className="min-w-full text-sm">
                       <thead>
-                        <tr className="bg-brand-soft">
-                          <th className="px-3 py-2 text-left">Créneau</th>
+                        <tr className="bg-[#f8fafc] border-b border-line">
+                          <th className="px-3 py-3 text-left font-semibold text-xs uppercase tracking-wider text-[#4b6485]">Créneau</th>
                           {DAYS.map((d) => (
-                            <th key={d.value} className="px-3 py-2 text-left">
+                            <th key={d.value} className="px-3 py-3 text-left font-semibold text-xs uppercase tracking-wider text-[#4b6485]">
                               {d.label}
                             </th>
                           ))}
@@ -95,7 +97,7 @@ export default async function ParentSchedulePage({
                       <tbody>
                         {timeSlots.map((slot) => (
                           <tr key={slot.id} className="border-t border-line">
-                            <td className="px-3 py-2 text-muted">
+                            <td className="px-3 py-3 text-xs font-bold text-[#002b5b] bg-[#f8fafc]/40 whitespace-nowrap">
                               {slot.label}
                             </td>
                             {DAYS.map((d) => {
@@ -105,21 +107,26 @@ export default async function ParentSchedulePage({
                                   e.dayOfWeek === d.value
                               );
                               return (
-                                <td key={d.value} className="px-2 py-2">
+                                <td key={d.value} className="min-w-[130px] p-2 align-top">
                                   {cell ? (
-                                    <div className="rounded-lg bg-brand-soft p-2 text-xs">
-                                      <div className="font-semibold">
+                                    <div className="rounded-xl border border-line border-l-4 border-l-[#002b5b] bg-[#f4f8fc] p-2 text-xs shadow-xs">
+                                      <div className="font-bold text-[#002b5b]">
                                         {cell.subject.name}
                                       </div>
-                                      <div>
+                                      <div className="mt-0.5 text-[11px] text-[#4b6485]">
                                         {fullName(
                                           cell.teacher.firstName,
                                           cell.teacher.lastName
                                         )}
                                       </div>
+                                      {cell.room && (
+                                        <div className="mt-0.5 text-[10px] text-[#64748b]">
+                                          📍 {cell.room.name}
+                                        </div>
+                                      )}
                                     </div>
                                   ) : (
-                                    "—"
+                                    <span className="text-xs text-[#cbd5e1]">—</span>
                                   )}
                                 </td>
                               );
@@ -130,7 +137,7 @@ export default async function ParentSchedulePage({
                     </table>
                   </div>
                 )}
-              </div>
+              </Card>
             );
           })
         )}

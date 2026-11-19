@@ -207,7 +207,7 @@ export default async function StudentSchedulePage({
                 ? "Semaine en cours"
                 : "Semaine sélectionnée"}
             </p>
-            <h2 className="font-[family-name:var(--font-fraunces)] text-lg font-bold sm:text-xl">
+            <h2 className="text-lg font-bold sm:text-xl text-white">
               {formatWeekRange(monday, lastDay)}
             </h2>
           </div>
@@ -218,7 +218,7 @@ export default async function StudentSchedulePage({
           <Link href={`/s/${schoolId}/student/schedule?date=${prevWeekStr}`}>
             <Button
               variant="secondary"
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs px-3 py-1.5"
+              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs px-3 py-1.5 rounded-lg"
             >
               &larr; Semaine préc.
             </Button>
@@ -227,7 +227,7 @@ export default async function StudentSchedulePage({
           <Link href={`/s/${schoolId}/student/schedule`}>
             <Button
               variant="secondary"
-              className="bg-[#8fe3cf] text-[#002b5b] border-transparent hover:bg-[#7ed1be] text-xs px-3.5 py-1.5 font-bold"
+              className="bg-[#8fe3cf] text-[#002b5b] border-transparent hover:bg-[#7ed1be] text-xs px-3.5 py-1.5 font-bold rounded-lg shadow-xs"
             >
               Aujourd&apos;hui
             </Button>
@@ -236,7 +236,7 @@ export default async function StudentSchedulePage({
           <Link href={`/s/${schoolId}/student/schedule?date=${nextWeekStr}`}>
             <Button
               variant="secondary"
-              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs px-3 py-1.5"
+              className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs px-3 py-1.5 rounded-lg"
             >
               Semaine suiv. &rarr;
             </Button>
@@ -251,28 +251,28 @@ export default async function StudentSchedulePage({
             🏫
           </div>
           <div>
-            <p className="text-xs text-[#3d5278]">Classe</p>
-            <p className="text-sm font-bold text-[#0c2340]">{enrollment.class.name}</p>
+            <p className="text-xs text-[#4b6485]">Classe</p>
+            <p className="text-sm font-bold text-[#002b5b]">{enrollment.class.name}</p>
           </div>
         </Card>
 
         <Card className="flex items-center gap-3 py-3 border-l-4 border-l-[#8fe3cf]">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e4ecf8] text-lg font-bold text-[#264c93]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf2fb] text-lg font-bold text-[#002b5b]">
             📚
           </div>
           <div>
-            <p className="text-xs text-[#3d5278]">Volume hebdomadaire</p>
-            <p className="text-sm font-bold text-[#0c2340]">{entries.length} heures de cours / semaine</p>
+            <p className="text-xs text-[#4b6485]">Volume hebdomadaire</p>
+            <p className="text-sm font-bold text-[#002b5b]">{entries.length} heures de cours / semaine</p>
           </div>
         </Card>
 
-        <Card className="flex items-center gap-3 py-3 border-l-4 border-l-[#264c93]">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fff4b8] text-lg font-bold text-[#002b5b]">
+        <Card className="flex items-center gap-3 py-3 border-l-4 border-l-[#002b5b]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fef3c7] text-lg font-bold text-[#002b5b]">
             🗓️
           </div>
           <div>
-            <p className="text-xs text-[#3d5278]">Année scolaire</p>
-            <p className="text-sm font-bold text-[#0c2340]">{enrollment.academicYear.name}</p>
+            <p className="text-xs text-[#4b6485]">Année scolaire</p>
+            <p className="text-sm font-bold text-[#002b5b]">{enrollment.academicYear.name}</p>
           </div>
         </Card>
       </div>
@@ -281,7 +281,7 @@ export default async function StudentSchedulePage({
       {timeSlots.length === 0 ? (
         <EmptyState message="Aucun créneau horaire configuré dans l'établissement." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-[#c9d7ee] bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
           <table className="min-w-full text-left text-sm border-collapse">
             <thead>
               <tr className="border-b border-[#d7efe8] bg-[#002b5b] text-white">

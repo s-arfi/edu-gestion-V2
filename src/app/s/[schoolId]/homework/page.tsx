@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireSchoolAccess } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
+  Badge,
   Button,
   Card,
   EmptyState,
@@ -45,16 +46,16 @@ export default async function HomeworkPage({
   ]);
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="Devoirs et évaluations"
         description="Travaux notés hors examens. Les examens restent dans Examens et notes."
         actions={
           <Link
             href={`/s/${schoolId}/grades`}
-            className="text-sm font-medium text-brand hover:underline"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-[#f4f8fc] px-3.5 py-1.5 text-xs font-semibold text-[#002b5b] hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20 transition"
           >
-            Voir les examens
+            📝 Voir les examens &rarr;
           </Link>
         }
       />
@@ -74,14 +75,18 @@ export default async function HomeworkPage({
             </thead>
             <tbody>
               {grades.map((g) => (
-                <tr key={g.id}>
-                  <Td>{fullName(g.student.firstName, g.student.lastName)}</Td>
-                  <Td>{g.subject.name}</Td>
-                  <Td>{g.title || g.type}</Td>
-                  <Td className="font-medium">
-                    {g.score}/{g.maxScore}
+                <tr key={g.id} className="hover:bg-slate-50/60 transition">
+                  <Td className="font-bold text-[#002b5b] text-sm">
+                    {fullName(g.student.firstName, g.student.lastName)}
                   </Td>
+                  <Td className="text-xs font-semibold text-[#4b6485]">{g.subject.name}</Td>
+                  <Td className="text-xs text-[#002b5b]">{g.title || g.type}</Td>
                   <Td>
+                    <Badge tone={g.score / g.maxScore >= 0.5 ? "success" : "warning"}>
+                      {g.score} / {g.maxScore}
+                    </Badge>
+                  </Td>
+                  <Td className="text-right">
                     <form
                       action={async () => {
                         "use server";

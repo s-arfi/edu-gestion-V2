@@ -43,6 +43,12 @@ export async function loginAction(formData: FormData) {
   if (membership.role === "STUDENT") {
     redirect(`/s/${membership.schoolId}/student`);
   }
+  if (membership.role === "COMPTABLE") {
+    redirect(`/s/${membership.schoolId}/finance`);
+  }
+  if (membership.role === "DIRECTOR") {
+    redirect(`/s/${membership.schoolId}/director`);
+  }
   redirect(`/s/${membership.schoolId}`);
 }
 

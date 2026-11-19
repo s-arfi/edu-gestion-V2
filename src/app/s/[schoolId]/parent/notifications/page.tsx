@@ -29,10 +29,10 @@ export default async function ParentNotificationsPage({
   });
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="Notifications"
-        description="Alertes notes, absences et paiements."
+        description="Historique des alertes scolaires, absences et paiements."
         actions={
           <form action={markAllNotificationsReadAction.bind(null, schoolId)}>
             <Button type="submit" variant="secondary">
@@ -48,7 +48,7 @@ export default async function ParentNotificationsPage({
           <thead>
             <tr>
               <Th>Date</Th>
-              <Th>Type</Th>
+              <Th>Catégorie</Th>
               <Th>Titre</Th>
               <Th>Message</Th>
               <Th></Th>
@@ -56,15 +56,19 @@ export default async function ParentNotificationsPage({
           </thead>
           <tbody>
             {notifications.map((n) => (
-              <tr key={n.id}>
-                <Td>{formatDate(n.createdAt)}</Td>
-                <Td>{n.type}</Td>
-                <Td className="font-medium">
-                  {n.title}{" "}
-                  {!n.read ? <Badge tone="info">Nouveau</Badge> : null}
-                </Td>
-                <Td>{n.message}</Td>
+              <tr key={n.id} className="hover:bg-slate-50/60 transition">
+                <Td className="text-xs font-semibold text-[#4b6485]">{formatDate(n.createdAt)}</Td>
                 <Td>
+                  <Badge tone={!n.read ? "info" : "neutral"}>
+                    {n.type || "INFO"}
+                  </Badge>
+                </Td>
+                <Td className="font-bold text-[#002b5b] text-sm">
+                  {n.title}{" "}
+                  {!n.read ? <Badge tone="warning">Nouveau</Badge> : null}
+                </Td>
+                <Td className="text-xs text-[#4b6485]">{n.message}</Td>
+                <Td className="text-right">
                   {!n.read ? (
                     <form
                       action={async () => {
@@ -74,7 +78,7 @@ export default async function ParentNotificationsPage({
                     >
                       <button
                         type="submit"
-                        className="text-sm font-medium text-brand hover:underline"
+                        className="inline-flex items-center gap-1 rounded-lg border border-line bg-[#f4f8fc] px-3 py-1 text-xs font-semibold text-[#002b5b] hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20 transition cursor-pointer"
                       >
                         Marquer lu
                       </button>

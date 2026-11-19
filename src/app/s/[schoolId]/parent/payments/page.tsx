@@ -35,21 +35,21 @@ export default async function ParentPaymentsPage({
   });
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
-        title="Paiements"
-        description="Suivi des frais scolaires."
+        title="Frais et paiements"
+        description="Suivi de la facturation et historique des règlements pour vos enfants."
       />
       {fees.length === 0 ? (
-        <EmptyState message="Aucun frais." />
+        <EmptyState message="Aucun frais de scolarité enregistré pour vos enfants." />
       ) : (
         <Table>
           <thead>
             <tr>
               <Th>Élève</Th>
-              <Th>Frais</Th>
-              <Th>Montant</Th>
-              <Th>Payé</Th>
+              <Th>Intitulé du frais</Th>
+              <Th>Montant total</Th>
+              <Th>Montant réglé</Th>
               <Th>Échéance</Th>
               <Th>Statut</Th>
             </tr>
@@ -58,14 +58,14 @@ export default async function ParentPaymentsPage({
             {fees.map((f) => {
               const paid = f.payments.reduce((s, p) => s + p.amount, 0);
               return (
-                <tr key={f.id}>
-                  <Td>
+                <tr key={f.id} className="hover:bg-slate-50/60 transition">
+                  <Td className="font-bold text-[#002b5b] text-sm">
                     {fullName(f.student.firstName, f.student.lastName)}
                   </Td>
-                  <Td>{f.feeType.name}</Td>
-                  <Td>{formatMoney(f.amount)}</Td>
-                  <Td>{formatMoney(paid)}</Td>
-                  <Td>{formatDate(f.dueDate)}</Td>
+                  <Td className="text-xs font-semibold text-[#4b6485]">{f.feeType.name}</Td>
+                  <Td className="text-xs font-bold text-[#002b5b]">{formatMoney(f.amount)}</Td>
+                  <Td className="text-xs font-semibold text-emerald-700">{formatMoney(paid)}</Td>
+                  <Td className="text-xs text-[#4b6485]">{formatDate(f.dueDate)}</Td>
                   <Td>
                     <Badge
                       tone={
@@ -76,7 +76,7 @@ export default async function ParentPaymentsPage({
                             : "warning"
                       }
                     >
-                      {f.status}
+                      {f.status === "PAID" ? "Payé" : f.status === "OVERDUE" ? "En retard" : "En attente"}
                     </Badge>
                   </Td>
                 </tr>

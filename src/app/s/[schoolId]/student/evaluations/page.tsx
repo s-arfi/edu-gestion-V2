@@ -202,12 +202,12 @@ export default async function StudentEvaluationsPage({
 
         return (
           <div
-            className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#002b5b] via-[#1a4a82] to-[#002b5b] p-5 text-white shadow-md"
+            className="relative overflow-hidden rounded-xl bg-gradient-to-r from-[#002b5b] via-[#1a4a82] to-[#002b5b] p-5 text-white shadow-md border border-[#002b5b]/20"
             dir={nextI18n.dir}
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#8fe3cf] text-2xl text-[#002b5b]">
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#8fe3cf] text-2xl text-[#002b5b] shadow-xs">
                   {nextTheme.icon}
                 </span>
                 <div>
@@ -219,7 +219,7 @@ export default async function StudentEvaluationsPage({
                       {nextCountdown.label}
                     </span>
                   </div>
-                  <h2 className="text-lg font-black text-white sm:text-xl">
+                  <h2 className="text-lg font-bold text-white sm:text-xl">
                     {nextI18n.subjectDisplayName} : {nextExam.title}
                   </h2>
                   <p className="text-xs text-[#d7e6fb] mt-0.5 flex flex-wrap items-center gap-3 font-medium">
@@ -234,7 +234,7 @@ export default async function StudentEvaluationsPage({
               </div>
 
               <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
-                <span className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-bold text-[#8fe3cf]">
+                <span className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-[#8fe3cf]">
                   {nextI18n.upcomingCountLabel(displayedEvals.length)}
                 </span>
               </div>
@@ -244,9 +244,9 @@ export default async function StudentEvaluationsPage({
       })() : null}
 
       {/* Barre d'en-tête de liste : Titre & Sélecteur de matière */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#c9d7ee] pb-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-3">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-2 rounded-xl bg-[#002b5b] px-4 py-2 text-xs font-bold text-white shadow-xs">
+          <span className="inline-flex items-center gap-2 rounded-lg bg-[#002b5b] px-4 py-2 text-xs font-bold text-white shadow-xs">
             <span>⏳</span>
             <span>Contrôles à venir ({displayedEvals.length})</span>
           </span>
@@ -254,7 +254,7 @@ export default async function StudentEvaluationsPage({
 
         {/* Sélecteur de matière */}
         <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-[#5a7199]">Filtrer par matière :</span>
+          <span className="text-xs font-bold text-[#4b6485]">Filtrer par matière :</span>
           <EvaluationSubjectFilter
             schoolId={schoolId}
             subjects={subjects}
@@ -265,7 +265,7 @@ export default async function StudentEvaluationsPage({
 
       {/* Liste des Évaluations - Chaque épreuve suit sa langue dédiée */}
       {displayedEvals.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#8fe3cf] bg-[#f4f8fc] px-6 py-12 text-center text-sm font-medium text-[#002b5b]">
+        <div className="rounded-xl border border-dashed border-[#8fe3cf] bg-[#f4f8fc] px-6 py-12 text-center text-sm font-medium text-[#002b5b]">
           🎉 Aucun contrôle programmé pour le moment. Tout est à jour !
         </div>
       ) : (
@@ -281,7 +281,7 @@ export default async function StudentEvaluationsPage({
               <div
                 key={ev.id}
                 dir={i18n.dir}
-                className="flex flex-col sm:flex-row items-stretch rounded-2xl border border-[#c9d7ee] bg-white hover:border-[#002b5b] hover:shadow-md transition overflow-hidden shadow-xs"
+                className="flex flex-col sm:flex-row items-stretch rounded-xl border border-line bg-white hover:border-[#8fe3cf] hover:shadow-md transition overflow-hidden shadow-xs"
               >
                 {/* Bloc Date Calendrier (localisé selon la langue de la matière) */}
                 <div

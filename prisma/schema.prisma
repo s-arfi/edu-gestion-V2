@@ -14,6 +14,9 @@ enum GlobalRole {
 
 enum SchoolRole {
   SCHOOL_ADMIN
+  ADMIN
+  DIRECTOR
+  COMPTABLE
   TEACHER
   PARENT
   STUDENT
@@ -115,6 +118,8 @@ model School {
   evaluations       Evaluation[]
   homeworks         Homework[]
   courseMaterials   CourseMaterial[]
+  expenses          Expense[]
+  discountRequests  DiscountRequest[]
 }
 
 model Membership {
@@ -137,6 +142,9 @@ model AcademicYear {
   startDate DateTime
   endDate   DateTime
   isCurrent Boolean  @default(false)
+  status    String   @default("ACTIVE") // ACTIVE, CLOSED, ARCHIVED
+  archivedAt DateTime?
+  closedAt   DateTime?
   createdAt DateTime @default(now())
 
   school      School       @relation(fields: [schoolId], references: [id], onDelete: Cascade)
@@ -231,6 +239,7 @@ model Student {
   parentLinks  ParentStudent[]
   administrativeRequests AdministrativeRequest[]
   homeworkSubmissions    HomeworkSubmission[]
+  discountRequests       DiscountRequest[]
 
   @@unique([schoolId, matricule])
 }
@@ -371,9 +380,12 @@ model ReportCard {
   termId         String
   average        Float?
   appreciation   String?
-  published      Boolean  @default(false)
-  publishedAt    DateTime?
-  createdAt      DateTime @default(now())
+  published         Boolean   @default(false)
+  publishedAt       DateTime?
+  signedByDirector  Boolean   @default(false)
+  signedAt          DateTime?
+  directorSignature String?
+  createdAt         DateTime  @default(now())
   updatedAt      DateTime @updatedAt
 
   school       School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
@@ -506,21 +518,74 @@ model StudentFee {
   student      Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
   feeType      FeeType      @relation(fields: [feeTypeId], references: [id], onDelete: Cascade)
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
-  payments     Payment[]
+  payments         Payment[]
+  discountRequests DiscountRequest[]
 }
 
 model Payment {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   schoolId     String
   studentFeeId String
   amount       Float
-  method       String   @default("cash")
-  paidAt       DateTime @default(now())
+  method       String    @default("cash")
+  paidAt       DateTime  @default(now())
   note         String?
-  createdAt    DateTime @default(now())
+  reference    String?   // Ex: REC-2026-0042
+  status       String    @default("VALIDATED") // VALIDATED, CANCELLED, AVOIR
+  cancelReason String?   // Motif obligatoire d'annulation ou avoir
+  cancelledAt  DateTime?
+  cancelledBy  String?
+  createdAt    DateTime  @default(now())
 
   school     School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   studentFee StudentFee @relation(fields: [studentFeeId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, paidAt])
+  @@index([schoolId, status])
+}
+
+model Expense {
+  id            String   @id @default(cuid())
+  schoolId      String
+  title         String
+  category      String   // SALAIRES, LOYER, FOURNITURES, ENERGIE, MAINTENANCE, SERVICES, PEDAGOGIE, AUTRE
+  amount        Float
+  date          DateTime @default(now())
+  paymentMethod String   @default("VIREMENT") // ESPECES, CHEQUE, VIREMENT, CARTE
+  supplier      String?  // Fournisseur ou prestataire
+  reference     String?  // Facture / Pièce comptable
+  note          String?
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId, date])
+  @@index([schoolId, category])
+}
+
+model DiscountRequest {
+  id           String    @id @default(cuid())
+  schoolId     String
+  studentId    String
+  studentFeeId String?
+  amount       Float
+  percentage   Float?
+  reason       String
+  status       String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  requestedBy  String?
+  reviewedBy   String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  school     School      @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  student    Student     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentFee StudentFee? @relation(fields: [studentFeeId], references: [id], onDelete: SetNull)
+
+  @@index([schoolId, status])
 }
 
 model Notification {

@@ -90,15 +90,15 @@ export default async function AdmissionsPage({
               </thead>
               <tbody>
                 {classes.map((c) => (
-                  <tr key={c.id}>
-                    <Td className="font-medium">{c.name}</Td>
-                    <Td>{c.level || "—"}</Td>
-                    <Td>
+                  <tr key={c.id} className="hover:bg-slate-50/60 transition">
+                    <Td className="font-bold text-[#002b5b] text-sm">{c.name}</Td>
+                    <Td className="text-xs font-semibold text-[#4b6485]">{c.level || "—"}</Td>
+                    <Td className="text-xs font-bold text-[#002b5b]">
                       {Array.isArray(c.enrollments)
                         ? c.enrollments.length
                         : c._count.enrollments}
                     </Td>
-                    <Td>
+                    <Td className="text-right">
                       <form
                         action={async () => {
                           "use server";

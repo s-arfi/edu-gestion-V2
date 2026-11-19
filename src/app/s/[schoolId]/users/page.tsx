@@ -17,9 +17,12 @@ import { inviteUserAction, removeMembershipAction } from "@/app/actions/admin";
 import { ConfirmSubmit } from "@/components/confirm-submit";
 
 const roleLabel: Record<string, string> = {
+  DIRECTOR: "Directeur",
+  COMPTABLE: "Comptable",
   SCHOOL_ADMIN: "Administrateur",
   TEACHER: "Enseignant",
   PARENT: "Parent",
+  STUDENT: "Élève",
 };
 
 export default async function UsersPage({
@@ -57,11 +60,11 @@ export default async function UsersPage({
             </thead>
             <tbody>
               {memberships.map((m) => (
-                <tr key={m.id}>
-                  <Td className="font-medium">
+                <tr key={m.id} className="hover:bg-slate-50/60 transition">
+                  <Td className="font-bold text-[#002b5b] text-sm">
                     {m.user.firstName} {m.user.lastName}
                   </Td>
-                  <Td>{m.user.email}</Td>
+                  <Td className="text-xs text-[#4b6485]">{m.user.email}</Td>
                   <Td>
                     <Badge
                       tone={
@@ -75,7 +78,7 @@ export default async function UsersPage({
                       {roleLabel[m.role] || m.role}
                     </Badge>
                   </Td>
-                  <Td>
+                  <Td className="text-right">
                     {m.userId !== user.id ? (
                       <form
                         action={async () => {
@@ -115,6 +118,8 @@ export default async function UsersPage({
             <Field label="Rôle">
               <Select name="role" defaultValue="TEACHER">
                 <option value="SCHOOL_ADMIN">Administrateur</option>
+                <option value="DIRECTOR">Directeur</option>
+                <option value="COMPTABLE">Comptable</option>
                 <option value="TEACHER">Enseignant</option>
                 <option value="PARENT">Parent</option>
               </Select>

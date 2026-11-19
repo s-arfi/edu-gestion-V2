@@ -107,44 +107,44 @@ export function StudentCoursesClient({
           {filteredCourses.map((c) => (
             <div
               key={c.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#c9d7ee] bg-white p-5 shadow-xs hover:border-[#002b5b] hover:shadow-md transition space-y-4"
+              className="flex flex-col justify-between rounded-xl border border-line bg-white p-5 shadow-xs hover:border-[#8fe3cf] hover:shadow-md transition space-y-4"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 border-b border-[#eef2f7] pb-3">
-                  <span className="rounded-lg bg-[#e0ecff] px-2.5 py-1 text-xs font-bold text-[#002b5b]">
+                <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-3">
+                  <span className="rounded-lg bg-[#eaf2fb] px-2.5 py-1 text-xs font-bold text-[#002b5b]">
                     📖 {c.subjectName}
                   </span>
                   {c.chapter && (
-                    <span className="rounded-full bg-[#f0f4fa] px-2.5 py-0.5 text-[11px] font-semibold text-[#3d5278] border border-[#d6e3f4]">
+                    <span className="rounded-full bg-[#f4f8fc] px-2.5 py-0.5 text-[11px] font-semibold text-[#4b6485] border border-line">
                       {c.chapter}
                     </span>
                   )}
                 </div>
 
-                <h3 className="font-extrabold text-[#0c2340] text-base mt-3">
+                <h3 className="font-bold text-[#002b5b] text-base mt-3">
                   {c.title}
                 </h3>
 
                 {c.description && (
-                  <p className="text-xs text-[#3d5278] mt-2 leading-relaxed bg-[#f8fafc] p-3 rounded-xl border border-[#eef2f7]">
+                  <p className="text-xs text-[#4b6485] mt-2 leading-relaxed bg-[#f8fafc] p-3 rounded-lg border border-line/60">
                     {c.description}
                   </p>
                 )}
 
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#5a7199]">
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#4b6485]">
                   <span>👨‍🏫 Prof. {c.teacherName}</span>
                   <span>📅 Mis en ligne le {formatDate(c.createdAt)}</span>
                 </div>
               </div>
 
               {/* Téléchargement du document joint */}
-              <div className="border-t border-[#eef2f7] pt-3">
+              <div className="border-t border-line/60 pt-3">
                 {c.fileUrl ? (
                   <a
                     href={`/api/s/${schoolId}/courses/${c.id}/file`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#002b5b] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1a4a82] active:scale-95 transition"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#002b5b] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1a4a82] active:scale-95 transition"
                   >
                     <span>📥</span>
                     <span>
@@ -157,7 +157,7 @@ export function StudentCoursesClient({
                     )}
                   </a>
                 ) : (
-                  <span className="text-xs text-[#5a7199] italic block text-center py-1">
+                  <span className="text-xs text-[#4b6485] italic block text-center py-1">
                     Support de cours textuel (aucun fichier joint)
                   </span>
                 )}

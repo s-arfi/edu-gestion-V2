@@ -18,15 +18,10 @@ import {
 import {
   assignFeeAction,
   createFeeTypeAction,
-  notifyAllPendingOverdueAction,
-  notifyFeeReminderAction,
-  recordPaymentAction,
 } from "@/app/actions/payments";
 import { AutoFilterForm } from "@/components/auto-filter-form";
 import { schoolTrail } from "@/components/breadcrumbs";
-import { ConfirmSubmit } from "@/components/confirm-submit";
 import { ExportMenu } from "@/components/export-menu";
-import { GuidedEmpty } from "@/components/guided-empty";
 import { PaginationBar } from "@/components/pagination-bar";
 import { SortHeader } from "@/components/sort-header";
 import {
@@ -39,17 +34,10 @@ import { cn, formatDate, formatMoney, fullName } from "@/lib/utils";
 import type { FeeStatus, Prisma } from "@prisma/client";
 
 const STATUS_LABEL: Record<string, string> = {
-  PAID: "Payé",
+  PAID: "Soldé",
   PARTIAL: "Partiel",
   OVERDUE: "En retard",
   PENDING: "En attente",
-};
-
-const METHOD_LABEL: Record<string, string> = {
-  cash: "Espèces",
-  transfer: "Virement",
-  check: "Chèque",
-  card: "Carte",
 };
 
 function feeTone(status: string) {
@@ -60,12 +48,10 @@ function feeTone(status: string) {
 }
 
 const TABS = [
-  { id: "liste", label: "Liste des frais" },
-  { id: "alertes", label: "Alertes parents" },
-  { id: "caisse", label: "Journal de caisse" },
-  { id: "types", label: "Types de frais" },
-  { id: "assigner", label: "Assigner" },
-  { id: "payer", label: "Encaisser" },
+  { id: "supervision", label: "Supervision & Recouvrement" },
+  { id: "liste", label: "Frais par élève" },
+  { id: "types", label: "Grille tarifaire" },
+  { id: "assigner", label: "Assigner des frais" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -84,9 +70,6 @@ export default async function PaymentsPage({
     sort?: string;
     dir?: string;
     tab?: string;
-    from?: string;
-    to?: string;
-    method?: string;
   }>;
 }) {
   const { schoolId } = await params;
@@ -100,10 +83,7 @@ export default async function PaymentsPage({
   const page = parsePage(sp.page);
   const sort = sp.sort || "name";
   const dir = parseSortDir(sp.dir);
-  const from = sp.from || "";
-  const to = sp.to || "";
-  const method = sp.method || "";
-  const tab = (TABS.some((t) => t.id === sp.tab) ? sp.tab : "liste") as TabId;
+  const tab = (TABS.some((t) => t.id === sp.tab) ? sp.tab : "supervision") as TabId;
   const basePath = `/s/${schoolId}/payments`;
   const query = {
     classId: classId || undefined,
@@ -113,9 +93,6 @@ export default async function PaymentsPage({
     sort,
     dir,
     tab,
-    from: from || undefined,
-    to: to || undefined,
-    method: method || undefined,
   };
 
   const [feeTypes, classes, year] = await Promise.all([
@@ -124,6 +101,47 @@ export default async function PaymentsPage({
     prisma.academicYear.findFirst({ where: { schoolId, isCurrent: true } }),
   ]);
 
+  // Overall financial stats for supervision
+  const allSchoolFees = await prisma.studentFee.findMany({
+    where: { schoolId },
+    include: {
+      payments: { where: { status: "VALIDATED" } },
+      feeType: true,
+      student: {
+        include: {
+          enrollments: {
+            where: year ? { academicYearId: year.id } : undefined,
+            include: { class: true },
+            take: 1,
+          },
+        },
+      },
+    },
+  });
+
+  const totalFacture = allSchoolFees.reduce((sum, f) => sum + f.amount, 0);
+  const totalEncaisse = allSchoolFees.reduce(
+    (sum, f) => sum + f.payments.reduce((pSum, p) => pSum + p.amount, 0),
+    0
+  );
+  const totalReste = Math.max(0, totalFacture - totalEncaisse);
+  const recoveryRate =
+    totalFacture > 0 ? Math.round((totalEncaisse / totalFacture) * 100) : 0;
+
+  // Breakdown by Fee Type
+  const feeTypeStats = feeTypes.map((ft) => {
+    const feesForType = allSchoolFees.filter((f) => f.feeTypeId === ft.id);
+    const invoiced = feesForType.reduce((acc, f) => acc + f.amount, 0);
+    const collected = feesForType.reduce(
+      (acc, f) => acc + f.payments.reduce((pAcc, p) => pAcc + p.amount, 0),
+      0
+    );
+    const remaining = Math.max(0, invoiced - collected);
+    const rate = invoiced > 0 ? Math.round((collected / invoiced) * 100) : 0;
+    return { ...ft, invoiced, collected, remaining, rate, count: feesForType.length };
+  });
+
+  // Filtered fees for "liste" tab
   const feeWhere: Prisma.StudentFeeWhereInput = {
     schoolId,
     ...(feeTypeId ? { feeTypeId } : {}),
@@ -156,101 +174,42 @@ export default async function PaymentsPage({
             ? [{ feeType: { name: dir } }]
             : [{ student: { lastName: dir } }, { student: { firstName: dir } }];
 
-  const cashFrom = from ? new Date(from) : undefined;
-  const cashTo = to ? new Date(to) : undefined;
-  if (cashTo) cashTo.setHours(23, 59, 59, 999);
-
-  const [students, total, fees, unpaidFees, cashPayments, alertFees, selectedClass] =
-    await Promise.all([
-      prisma.student.findMany({
-        where: {
-          schoolId,
-          active: true,
-          ...(classId ? { enrollments: { some: { classId } } } : {}),
-        },
-        orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-      }),
-      prisma.studentFee.count({ where: feeWhere }),
-      prisma.studentFee.findMany({
-        where: feeWhere,
-        include: {
-          student: {
-            include: {
-              enrollments: {
-                where: year ? { academicYearId: year.id } : undefined,
-                include: { class: true },
-                take: 1,
+  const [students, total, fees] = await Promise.all([
+    prisma.student.findMany({
+      where: {
+        schoolId,
+        active: true,
+        ...(classId ? { enrollments: { some: { classId } } } : {}),
+      },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+    }),
+    prisma.studentFee.count({ where: feeWhere }),
+    tab === "liste"
+      ? prisma.studentFee.findMany({
+          where: feeWhere,
+          include: {
+            student: {
+              include: {
+                enrollments: {
+                  where: year ? { academicYearId: year.id } : undefined,
+                  include: { class: true },
+                  take: 1,
+                },
               },
             },
+            feeType: true,
+            payments: { where: { status: "VALIDATED" } },
           },
-          feeType: true,
-          payments: true,
-        },
-        orderBy,
-        skip: (page - 1) * PAGE_SIZE,
-        take: PAGE_SIZE,
-      }),
-      prisma.studentFee.findMany({
-        where: {
-          schoolId,
-          status: { not: "PAID" },
-        },
-        include: {
-          student: true,
-          feeType: true,
-          payments: true,
-        },
-        orderBy: [{ student: { lastName: "asc" } }, { feeType: { name: "asc" } }],
-        take: 200,
-      }),
-      tab === "caisse"
-        ? prisma.payment.findMany({
-            where: {
-              schoolId,
-              ...(method ? { method } : {}),
-              ...(cashFrom || cashTo
-                ? {
-                    paidAt: {
-                      ...(cashFrom ? { gte: cashFrom } : {}),
-                      ...(cashTo ? { lte: cashTo } : {}),
-                    },
-                  }
-                : {}),
-            },
-            include: {
-              studentFee: {
-                include: { student: true, feeType: true },
-              },
-            },
-            orderBy: { paidAt: "desc" },
-            take: 300,
-          })
-        : Promise.resolve([]),
-      tab === "alertes"
-        ? prisma.studentFee.findMany({
-            where: {
-              schoolId,
-              status: { in: ["PENDING", "OVERDUE"] },
-            },
-            include: {
-              student: true,
-              feeType: true,
-              payments: true,
-            },
-            orderBy: [
-              { status: "desc" },
-              { dueDate: "asc" },
-              { student: { lastName: "asc" } },
-            ],
-            take: 300,
-          })
-        : Promise.resolve([]),
-      classId
-        ? prisma.class.findFirst({ where: { id: classId, schoolId } })
-        : Promise.resolve(null),
-    ]);
+          orderBy,
+          skip: (page - 1) * PAGE_SIZE,
+          take: PAGE_SIZE,
+        })
+      : Promise.resolve([]),
+  ]);
 
-  const cashTotal = cashPayments.reduce((sum, p) => sum + p.amount, 0);
+  const selectedClass = classId
+    ? classes.find((c) => c.id === classId)
+    : undefined;
   const exportFeesQs = buildQuery(
     {},
     {
@@ -260,76 +219,185 @@ export default async function PaymentsPage({
       q: q || undefined,
     }
   );
-  const exportCashQs = buildQuery(
-    {},
-    {
-      from: from || undefined,
-      to: to || undefined,
-      method: method || undefined,
-    }
-  );
 
   return (
     <div>
       <PageHeader
-        title="Finances et paiements"
-        description="Frais scolaires, échéances et encaissements."
+        title="Supervision Financière Globale"
+        description="Vue d'ensemble de la santé financière, facturation et taux de recouvrement de l'établissement."
         breadcrumbs={schoolTrail(
           schoolId,
           { label: "Finances", path: "/payments" },
-          tab === "caisse"
-            ? "Journal de caisse"
-            : tab === "alertes"
-              ? "Alertes parents"
-              : selectedClass?.name
+          selectedClass?.name
         )}
         actions={
-          tab === "liste" ? (
+          <div className="flex items-center gap-3">
+            <Link
+              href={`/s/${schoolId}/finance`}
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#002b5b] text-white hover:bg-[#001f42] transition shadow-sm"
+            >
+              <span>Portail Comptabilité</span>
+              <span>→</span>
+            </Link>
             <ExportMenu
-              label="Liste"
-              csvHref={`/s/${schoolId}/export/fees${exportFeesQs}`}
-              pdfHref={`/s/${schoolId}/export/fees/print${exportFeesQs}`}
+              csvHref={`/s/${schoolId}/export/payments${exportFeesQs}`}
+              pdfHref={`/s/${schoolId}/export/payments/print${exportFeesQs}`}
             />
-          ) : tab === "caisse" ? (
-            <ExportMenu
-              label="Caisse"
-              csvHref={`/s/${schoolId}/export/cash-journal${exportCashQs}`}
-              pdfHref={`/s/${schoolId}/export/cash-journal/print${exportCashQs}`}
-            />
-          ) : undefined
+          </div>
         }
       />
 
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
-        {TABS.map((item) => (
+      {/* Bannière de délégation à l'Espace Comptable */}
+      <div className="mb-6 rounded-xl border border-sky-200 bg-sky-50/80 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center font-bold text-lg shrink-0">
+            💼
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-[#002b5b]">
+              Gestion de la caisse et encaissements déléguée au Comptable
+            </h4>
+            <p className="text-xs text-[#4b6485] mt-0.5">
+              L'enregistrement des règlements (espèces, chèques, virements), l'émission des reçus certifiés, la tenue du journal de caisse et les avoirs s'effectuent dans l'Espace Comptable.
+            </p>
+          </div>
+        </div>
+        <Link
+          href={`/s/${schoolId}/finance`}
+          className="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-sky-300 text-xs font-bold text-[#002b5b] hover:bg-sky-100/60 transition shadow-xs"
+        >
+          Ouvrir la Caisse & Émettre reçus →
+        </Link>
+      </div>
+
+      {/* KPI Cards de supervision financière */}
+      <div className="mb-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="text-xs font-medium text-slate-500">Total Facturé</div>
+          <div className="mt-1 text-2xl font-black text-[#002b5b]">
+            {formatMoney(totalFacture)}
+          </div>
+          <div className="mt-1 text-[11px] text-slate-400">
+            {allSchoolFees.length} frais assignés
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-xs">
+          <div className="text-xs font-medium text-emerald-800">Total Encaissé</div>
+          <div className="mt-1 text-2xl font-black text-emerald-700">
+            {formatMoney(totalEncaisse)}
+          </div>
+          <div className="mt-1 text-[11px] text-emerald-600 font-semibold">
+            Règlements validés
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-4 shadow-xs">
+          <div className="text-xs font-medium text-rose-800">Reste à Recouvrer</div>
+          <div className="mt-1 text-2xl font-black text-rose-700">
+            {formatMoney(totalReste)}
+          </div>
+          <div className="mt-1 text-[11px] text-rose-600 font-semibold">
+            {allSchoolFees.filter((f) => f.status !== "PAID").length} dossiers en attente
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 shadow-xs">
+          <div className="text-xs font-medium text-[#002b5b]">Taux de Recouvrement</div>
+          <div className="mt-1 text-2xl font-black text-[#002b5b]">
+            {recoveryRate}%
+          </div>
+          <div className="mt-2 w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+            <div
+              className="bg-[#002b5b] h-1.5 rounded-full transition-all duration-500"
+              style={{ width: `${Math.min(100, recoveryRate)}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Onglets */}
+      <div className="mb-6 border-b border-slate-200 flex gap-2">
+        {TABS.map((t) => (
           <Link
-            key={item.id}
-            href={`${basePath}${buildQuery(query, { tab: item.id, page: 1 })}`}
+            key={t.id}
+            href={`${basePath}?${buildQuery(query, { tab: t.id, page: undefined })}`}
             className={cn(
-              "shrink-0 rounded-xl px-3.5 py-2 text-sm font-semibold transition",
-              tab === item.id
-                ? "bg-brand text-white"
-                : "border border-line bg-surface text-brand hover:bg-brand-soft"
+              "px-4 py-2.5 text-xs font-bold border-b-2 -mb-px transition-colors",
+              tab === t.id
+                ? "border-[#002b5b] text-[#002b5b]"
+                : "border-transparent text-slate-500 hover:text-slate-800"
             )}
           >
-            {item.label}
+            {t.label}
           </Link>
         ))}
       </div>
 
-      {tab === "liste" ? (
-        <>
-          <Card className="mb-6">
-            <AutoFilterForm className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {/* TAB 1: SUPERVISION & RECOUVREMENT */}
+      {tab === "supervision" && (
+        <div className="space-y-6">
+          <Card>
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-[#002b5b] text-base">
+                  Répartition du Recouvrement par Ligne Tarifaire
+                </h3>
+                <p className="text-xs text-[#4b6485]">
+                  Comparatif facturé / encaissé pour chaque catégorie de frais scolaire.
+                </p>
+              </div>
+            </div>
+
+            <Table>
+              <thead>
+                <tr>
+                  <Th>Catégorie de frais</Th>
+                  <Th>Élèves concernés</Th>
+                  <Th>Total Facturé</Th>
+                  <Th>Total Encaissé</Th>
+                  <Th>Reste à percevoir</Th>
+                  <Th>Taux</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {feeTypeStats.map((ft) => (
+                  <tr key={ft.id} className="hover:bg-slate-50/60 transition">
+                    <Td className="font-bold text-[#002b5b]">{ft.name}</Td>
+                    <Td className="text-xs text-slate-600">{ft.count} élèves</Td>
+                    <Td className="font-semibold text-slate-900">{formatMoney(ft.invoiced)}</Td>
+                    <Td className="font-bold text-emerald-700">{formatMoney(ft.collected)}</Td>
+                    <Td className="font-bold text-rose-600">{formatMoney(ft.remaining)}</Td>
+                    <Td>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-[#002b5b] w-9">
+                          {ft.rate}%
+                        </span>
+                        <div className="w-20 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                          <div
+                            className={cn(
+                              "h-1.5 rounded-full",
+                              ft.rate >= 80 ? "bg-emerald-500" : ft.rate >= 50 ? "bg-amber-500" : "bg-rose-500"
+                            )}
+                            style={{ width: `${Math.min(100, ft.rate)}%` }}
+                          />
+                        </div>
+                      </div>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </Card>
+        </div>
+      )}
+
+      {/* TAB 2: LISTE DES FRAIS PAR ÉLÈVE */}
+      {tab === "liste" && (
+        <Card>
+          <div className="p-4 border-b border-slate-100">
+            <AutoFilterForm className="grid gap-3 sm:grid-cols-4">
               <input type="hidden" name="tab" value="liste" />
-              <Field label="Recherche">
-                <Input
-                  name="q"
-                  type="search"
-                  defaultValue={q}
-                  placeholder="Nom de l'élève"
-                />
-              </Field>
               <Field label="Classe">
                 <Select name="classId" defaultValue={classId}>
                   <option value="">Toutes les classes</option>
@@ -340,9 +408,9 @@ export default async function PaymentsPage({
                   ))}
                 </Select>
               </Field>
-              <Field label="Catégorie">
+              <Field label="Frais">
                 <Select name="feeTypeId" defaultValue={feeTypeId}>
-                  <option value="">Toutes les catégories</option>
+                  <option value="">Tous les frais</option>
                   {feeTypes.map((f) => (
                     <option key={f.id} value={f.id}>
                       {f.name}
@@ -353,96 +421,102 @@ export default async function PaymentsPage({
               <Field label="Statut">
                 <Select name="status" defaultValue={status}>
                   <option value="">Tous les statuts</option>
-                  <option value="PENDING">En attente</option>
+                  <option value="PAID">Soldé</option>
                   <option value="PARTIAL">Partiel</option>
-                  <option value="PAID">Payé</option>
                   <option value="OVERDUE">En retard</option>
+                  <option value="PENDING">En attente</option>
                 </Select>
               </Field>
-              <input type="hidden" name="sort" value={sort} />
-              <input type="hidden" name="dir" value={dir} />
+              <Field label="Recherche">
+                <Input
+                  name="q"
+                  type="search"
+                  defaultValue={q}
+                  placeholder="Nom ou prénom..."
+                />
+              </Field>
             </AutoFilterForm>
-          </Card>
+          </div>
 
-          <p className="mb-3 text-sm text-muted">
-            {total} {total > 1 ? "lignes" : "ligne"}
-            {classId || feeTypeId || status || q ? " pour ce filtre" : ""}
-          </p>
           {fees.length === 0 ? (
-            feeTypes.length === 0 ? (
-              <GuidedEmpty
-                message="Aucun type de frais. Créez-en un pour commencer le suivi financier."
-                actionHref={`${basePath}${buildQuery(query, { tab: "types" })}`}
-                actionLabel="Créer un type de frais"
-              />
-            ) : (
-              <EmptyState message="Aucun frais pour ce filtre." />
-            )
+            <div className="p-6">
+              <EmptyState message="Aucun frais trouvé pour ces critères." />
+            </div>
           ) : (
             <>
               <Table>
                 <thead>
                   <tr>
                     <SortHeader
-                      label="Élève"
+                      basePath={basePath}
                       column="name"
                       sort={sort}
                       dir={dir}
-                      basePath={basePath}
+                      label="Élève"
                       query={query}
                     />
                     <Th>Classe</Th>
                     <SortHeader
-                      label="Frais"
+                      basePath={basePath}
                       column="fee"
                       sort={sort}
                       dir={dir}
-                      basePath={basePath}
+                      label="Frais"
                       query={query}
                     />
                     <SortHeader
-                      label="Montant"
+                      basePath={basePath}
                       column="amount"
                       sort={sort}
                       dir={dir}
-                      basePath={basePath}
+                      label="Montant dû"
                       query={query}
                     />
                     <Th>Payé</Th>
+                    <Th>Reste</Th>
+                    <Th>Échéance</Th>
                     <SortHeader
-                      label="Échéance"
-                      column="due"
-                      sort={sort}
-                      dir={dir}
                       basePath={basePath}
-                      query={query}
-                    />
-                    <SortHeader
-                      label="Statut"
                       column="status"
                       sort={sort}
                       dir={dir}
-                      basePath={basePath}
+                      label="Statut"
                       query={query}
                     />
                   </tr>
                 </thead>
                 <tbody>
-                  {fees.map((f) => {
-                    const paid = f.payments.reduce((s, p) => s + p.amount, 0);
+                  {fees.map((fee) => {
+                    const studentClass = fee.student.enrollments[0]?.class?.name;
+                    const paid = fee.payments.reduce((s, p) => s + p.amount, 0);
+                    const remaining = Math.max(0, fee.amount - paid);
+
                     return (
-                      <tr key={f.id} className="hover:bg-brand-soft/40">
-                        <Td>
-                          {fullName(f.student.firstName, f.student.lastName)}
+                      <tr key={fee.id} className="hover:bg-slate-50/60 transition">
+                        <Td className="font-bold text-[#002b5b]">
+                          {fullName(fee.student.firstName, fee.student.lastName)}
                         </Td>
-                        <Td>{f.student.enrollments[0]?.class.name || "—"}</Td>
-                        <Td>{f.feeType.name}</Td>
-                        <Td>{formatMoney(f.amount)}</Td>
-                        <Td>{formatMoney(paid)}</Td>
-                        <Td>{formatDate(f.dueDate)}</Td>
+                        <Td className="text-xs text-slate-500">
+                          {studentClass || "—"}
+                        </Td>
+                        <Td className="font-medium text-slate-800">
+                          {fee.feeType.name}
+                        </Td>
+                        <Td className="font-semibold text-slate-900">
+                          {formatMoney(fee.amount)}
+                        </Td>
+                        <Td className="font-bold text-emerald-700">
+                          {formatMoney(paid)}
+                        </Td>
+                        <Td className="font-bold text-rose-600">
+                          {formatMoney(remaining)}
+                        </Td>
+                        <Td className="text-xs text-slate-500">
+                          {fee.dueDate ? formatDate(fee.dueDate) : "—"}
+                        </Td>
                         <Td>
-                          <Badge tone={feeTone(f.status)}>
-                            {STATUS_LABEL[f.status] || f.status}
+                          <Badge tone={feeTone(fee.status)}>
+                            {STATUS_LABEL[fee.status] || fee.status}
                           </Badge>
                         </Td>
                       </tr>
@@ -450,314 +524,166 @@ export default async function PaymentsPage({
                   })}
                 </tbody>
               </Table>
-              <PaginationBar
-                total={total}
-                page={page}
-                basePath={basePath}
-                query={query}
-              />
+              <div className="p-4 border-t border-slate-100">
+                <PaginationBar
+                  basePath={basePath}
+                  page={page}
+                  pageSize={PAGE_SIZE}
+                  total={total}
+                  query={query}
+                />
+              </div>
             </>
           )}
-        </>
-      ) : null}
+        </Card>
+      )}
 
-      {tab === "alertes" ? (
-        <>
-          <Card className="mb-6">
-            <SectionTitle>Relancer les parents</SectionTitle>
-            <p className="mb-4 text-sm text-muted">
-              Envoyez une notification aux parents pour chaque frais encore{" "}
-              <strong>en attente</strong> ou <strong>en retard</strong>.
-            </p>
-            <form action={notifyAllPendingOverdueAction.bind(null, schoolId)}>
-              <ConfirmSubmit
-                message={`Notifier les parents pour ${alertFees.length} frais en attente/retard ?`}
-                className="inline-flex min-h-10 items-center rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-deep hover:no-underline"
-                disabled={alertFees.length === 0}
-              >
-                Notifier tous les parents concernés
-              </ConfirmSubmit>
-            </form>
-          </Card>
-
-          <p className="mb-3 text-sm text-muted">
-            {alertFees.length} frais à relancer
-          </p>
-          {alertFees.length === 0 ? (
-            <EmptyState message="Aucun frais en attente ou en retard." />
-          ) : (
-            <Table>
-              <thead>
-                <tr>
-                  <Th>Élève</Th>
-                  <Th>Frais</Th>
-                  <Th>Reste</Th>
-                  <Th>Échéance</Th>
-                  <Th>Statut</Th>
-                  <Th></Th>
-                </tr>
-              </thead>
-              <tbody>
-                {alertFees.map((f) => {
-                  const paid = f.payments.reduce((s, p) => s + p.amount, 0);
-                  return (
-                    <tr key={f.id} className="hover:bg-brand-soft/40">
-                      <Td>
-                        {fullName(f.student.firstName, f.student.lastName)}
+      {/* TAB 3: TYPES DE FRAIS */}
+      {tab === "types" && (
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <Card>
+            <div className="p-4 border-b border-slate-100">
+              <h3 className="font-bold text-[#002b5b]">Tarifs scolaires configurés</h3>
+            </div>
+            {feeTypes.length === 0 ? (
+              <div className="p-6">
+                <EmptyState message="Aucun type de frais défini pour cet établissement." />
+              </div>
+            ) : (
+              <Table>
+                <thead>
+                  <tr>
+                    <Th>Libellé</Th>
+                    <Th>Montant par défaut</Th>
+                    <Th>Description</Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {feeTypes.map((ft) => (
+                    <tr key={ft.id}>
+                      <Td className="font-bold text-[#002b5b]">{ft.name}</Td>
+                      <Td className="font-semibold text-emerald-700">
+                        {formatMoney(ft.amount)}
                       </Td>
-                      <Td>{f.feeType.name}</Td>
-                      <Td className="font-medium">
-                        {formatMoney(f.amount - paid)}
-                      </Td>
-                      <Td>{formatDate(f.dueDate)}</Td>
-                      <Td>
-                        <Badge tone={feeTone(f.status)}>
-                          {STATUS_LABEL[f.status] || f.status}
-                        </Badge>
-                      </Td>
-                      <Td>
-                        <form
-                          action={async () => {
-                            "use server";
-                            await notifyFeeReminderAction(schoolId, f.id);
-                          }}
-                        >
-                          <ConfirmSubmit
-                            message={`Notifier les parents pour ${fullName(
-                              f.student.firstName,
-                              f.student.lastName
-                            )} ?`}
-                            className="text-sm font-medium text-brand hover:underline"
-                          >
-                            Notifier
-                          </ConfirmSubmit>
-                        </form>
+                      <Td className="text-xs text-slate-500">
+                        {ft.description || "—"}
                       </Td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </Table>
-          )}
-        </>
-      ) : null}
-
-      {tab === "caisse" ? (
-        <>
-          <Card className="mb-6">
-            <AutoFilterForm className="grid gap-3 sm:grid-cols-3">
-              <input type="hidden" name="tab" value="caisse" />
-              <Field label="Du">
-                <Input name="from" type="date" defaultValue={from} />
-              </Field>
-              <Field label="Au">
-                <Input name="to" type="date" defaultValue={to} />
-              </Field>
-              <Field label="Mode">
-                <Select name="method" defaultValue={method}>
-                  <option value="">Tous les modes</option>
-                  <option value="cash">Espèces</option>
-                  <option value="transfer">Virement</option>
-                  <option value="check">Chèque</option>
-                  <option value="card">Carte</option>
-                </Select>
-              </Field>
-            </AutoFilterForm>
-          </Card>
-          <p className="mb-3 text-sm text-muted">
-            {cashPayments.length} règlement{cashPayments.length > 1 ? "s" : ""} ·
-            total {formatMoney(cashTotal)}
-          </p>
-          {cashPayments.length === 0 ? (
-            <EmptyState message="Aucun encaissement pour cette période." />
-          ) : (
-            <Table>
-              <thead>
-                <tr>
-                  <Th>Date</Th>
-                  <Th>Élève</Th>
-                  <Th>Frais</Th>
-                  <Th>Montant</Th>
-                  <Th>Mode</Th>
-                  <Th>Note</Th>
-                </tr>
-              </thead>
-              <tbody>
-                {cashPayments.map((p) => (
-                  <tr key={p.id} className="hover:bg-brand-soft/40">
-                    <Td>{formatDate(p.paidAt)}</Td>
-                    <Td>
-                      {fullName(
-                        p.studentFee.student.firstName,
-                        p.studentFee.student.lastName
-                      )}
-                    </Td>
-                    <Td>{p.studentFee.feeType.name}</Td>
-                    <Td className="font-medium">{formatMoney(p.amount)}</Td>
-                    <Td>{METHOD_LABEL[p.method] || p.method}</Td>
-                    <Td>{p.note || "—"}</Td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          )}
-        </>
-      ) : null}
-
-      {tab === "types" ? (
-        <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <Card>
-            <SectionTitle>Nouveau type de frais</SectionTitle>
-            <form
-              action={createFeeTypeAction.bind(null, schoolId)}
-              className="space-y-3"
-            >
-              <Field label="Nom">
-                <Input name="name" required placeholder="Cantine" />
-              </Field>
-              <Field label="Montant">
-                <Input name="amount" type="number" step="0.01" required />
-              </Field>
-              <Field label="Description">
-                <Input name="description" />
-              </Field>
-              <Button type="submit" className="w-full">
-                Créer
-              </Button>
-            </form>
-          </Card>
-          <Card>
-            <SectionTitle>Types existants</SectionTitle>
-            {feeTypes.length === 0 ? (
-              <EmptyState message="Aucun type de frais." />
-            ) : (
-              <ul className="space-y-2 text-sm">
-                {feeTypes.map((f) => (
-                  <li
-                    key={f.id}
-                    className="flex items-center justify-between gap-3 rounded-xl bg-brand-soft/70 px-3 py-2"
-                  >
-                    <span className="min-w-0 truncate font-medium text-foreground">
-                      {f.name}
-                    </span>
-                    <span className="shrink-0 text-muted">
-                      {formatMoney(f.amount)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </tbody>
+              </Table>
             )}
           </Card>
-        </div>
-      ) : null}
 
-      {tab === "assigner" ? (
-        <Card className="max-w-xl">
-          <SectionTitle>Assigner un frais</SectionTitle>
-          {!year ? (
-            <GuidedEmpty
-              message="Aucune année scolaire courante. Configurez-en une avant d'assigner des frais."
-              actionHref={`/s/${schoolId}/years`}
-              actionLabel="Configurer l'année"
-            />
-          ) : feeTypes.length === 0 ? (
-            <GuidedEmpty
-              message="Créez d'abord un type de frais."
-              actionHref={`${basePath}${buildQuery(query, { tab: "types" })}`}
-              actionLabel="Créer un type"
-            />
-          ) : students.length === 0 ? (
-            <GuidedEmpty
-              message="Aucun élève actif. Ajoutez des élèves pour leur assigner des frais."
-              actionHref={`/s/${schoolId}/students`}
-              actionLabel="Voir les élèves"
-            />
-          ) : (
+          <Card>
+            <div className="p-4 border-b border-slate-100">
+              <SectionTitle>Ajouter un type de frais</SectionTitle>
+              <p className="text-xs text-[#4b6485] mt-1">
+                Définissez les rubriques de facturation.
+              </p>
+            </div>
             <form
-              action={assignFeeAction.bind(null, schoolId)}
-              className="space-y-3"
+              action={createFeeTypeAction.bind(null, schoolId)}
+              className="p-4 space-y-3"
             >
-              <input type="hidden" name="academicYearId" value={year.id} />
-              <Field label="Élève">
-                <Select name="studentId" required>
+              <Field label="Nom de la rubrique *">
+                <Input
+                  name="name"
+                  placeholder="Ex : Scolarité T1, Inscription, Cantine..."
+                  required
+                />
+              </Field>
+              <Field label="Montant par défaut (MAD / €) *">
+                <Input
+                  name="amount"
+                  type="number"
+                  step="0.01"
+                  placeholder="1500"
+                  required
+                />
+              </Field>
+              <Field label="Description (facultatif)">
+                <Input
+                  name="description"
+                  placeholder="Modalités ou période..."
+                />
+              </Field>
+              <Button type="submit" variant="primary" className="w-full">
+                Créer le tarif
+              </Button>
+            </form>
+          </Card>
+        </div>
+      )}
+
+      {/* TAB 4: ASSIGNER DES FRAIS */}
+      {tab === "assigner" && (
+        <Card className="max-w-2xl">
+          <div className="p-4 border-b border-slate-100">
+            <SectionTitle>Attribuer des frais scolaires</SectionTitle>
+            <p className="text-xs text-[#4b6485] mt-1">
+              Facturez un groupe ou toute une classe en une seule étape.
+            </p>
+          </div>
+          <form
+            action={assignFeeAction.bind(null, schoolId)}
+            className="p-6 space-y-4"
+          >
+            <Field label="Type de frais *">
+              <Select name="feeTypeId" required>
+                <option value="">Sélectionner une rubrique tarifaire...</option>
+                {feeTypes.map((ft) => (
+                  <option key={ft.id} value={ft.id}>
+                    {ft.name} — {formatMoney(ft.amount)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field label="Cible : Toute une classe (recommandé)">
+                <Select name="classId">
+                  <option value="">(Facultatif) Choisir une classe...</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              <Field label="Ou cibler un élève individuel">
+                <Select name="studentId">
+                  <option value="">(Facultatif) Choisir un élève...</option>
                   {students.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {fullName(s.firstName, s.lastName)}
+                      {fullName(s.firstName, s.lastName)} ({s.matricule})
                     </option>
                   ))}
                 </Select>
               </Field>
-              <Field label="Type">
-                <Select name="feeTypeId" required>
-                  {feeTypes.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name} ({formatMoney(f.amount)})
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Montant (optionnel)">
-                <Input name="amount" type="number" step="0.01" />
-              </Field>
-              <Field label="Échéance">
-                <Input name="dueDate" type="date" />
-              </Field>
-              <Button type="submit" className="w-full">
-                Assigner
-              </Button>
-            </form>
-          )}
-        </Card>
-      ) : null}
+            </div>
 
-      {tab === "payer" ? (
-        <Card className="max-w-xl">
-          <SectionTitle>Enregistrer un paiement</SectionTitle>
-          {unpaidFees.length === 0 ? (
-            <GuidedEmpty
-              message="Aucun frais en attente. Assignez d'abord un frais à un élève."
-              actionHref={`${basePath}${buildQuery(query, { tab: "assigner" })}`}
-              actionLabel="Assigner un frais"
-            />
-          ) : (
-            <form
-              action={recordPaymentAction.bind(null, schoolId)}
-              className="space-y-3"
-            >
-              <Field label="Frais">
-                <Select name="studentFeeId" required>
-                  {unpaidFees.map((f) => {
-                    const paid = f.payments.reduce((s, p) => s + p.amount, 0);
-                    return (
-                      <option key={f.id} value={f.id}>
-                        {fullName(f.student.firstName, f.student.lastName)} —{" "}
-                        {f.feeType.name} (reste {formatMoney(f.amount - paid)})
-                      </option>
-                    );
-                  })}
-                </Select>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field label="Montant spécifique (facultatif, sinon tarif défaut)">
+                <Input
+                  name="customAmount"
+                  type="number"
+                  step="0.01"
+                  placeholder="Laisser vide pour tarif standard"
+                />
               </Field>
-              <Field label="Montant">
-                <Input name="amount" type="number" step="0.01" required />
+              <Field label="Date d'échéance *">
+                <Input name="dueDate" type="date" required />
               </Field>
-              <Field label="Mode">
-                <Select name="method" defaultValue="cash">
-                  <option value="cash">Espèces</option>
-                  <option value="transfer">Virement</option>
-                  <option value="check">Chèque</option>
-                  <option value="card">Carte</option>
-                </Select>
-              </Field>
-              <Field label="Note">
-                <Input name="note" />
-              </Field>
-              <Button type="submit" className="w-full">
-                Enregistrer
-              </Button>
-            </form>
-          )}
+            </div>
+
+            <Button type="submit" variant="primary" className="w-full">
+              Assigner et générer les appels de frais
+            </Button>
+          </form>
         </Card>
-      ) : null}
+      )}
     </div>
   );
 }
