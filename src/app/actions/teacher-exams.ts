@@ -11,8 +11,14 @@ export async function saveTeacherExam(schoolId: string, assignmentId: string, fo
     const assignment = teacher?.assignments.find(a => a.id === assignmentId);
     if (!teacher || !assignment) throw new Error("Ce groupe ne vous est pas affecté.");
     const termId = String(form.get("termId") || "");
-    const term = await prisma.term.findFirst({ where: { id: termId, academicYear: { schoolId, isCurrent: true } } });
+    const term = await prisma.term.findFirst({
+      where: { id: termId, academicYear: { schoolId, isCurrent: true } },
+      include: { academicYear: true },
+    });
     if (!term) throw new Error("Sélectionnez une période de l’année courante.");
+    if (term.academicYear.status === "CLOSED" || term.academicYear.status === "ARCHIVED") {
+      throw new Error("L'année scolaire de cette période est clôturée. Les notes sont verrouillées définitivement.");
+    }
     const title = String(form.get("title") || "").trim();
     const maxScore = Number(form.get("maxScore"));
     const coefficient = Number(form.get("coefficient"));
@@ -61,7 +67,7 @@ export async function saveTeacherExam(schoolId: string, assignmentId: string, fo
           schoolId,
           userId: student.userId,
           type: "GRADE",
-          title: `📊 Nouvelle note : ${row.score}/${maxScore}`,
+          title: `Nouvelle note : ${row.score}/${maxScore}`,
           message: `Votre professeur a publié une note de ${row.score}/${maxScore} en ${assignment.subject.name} (${title}).`,
           link: `/s/${schoolId}/student/grades`,
         });
@@ -71,7 +77,7 @@ export async function saveTeacherExam(schoolId: string, assignmentId: string, fo
         schoolId,
         studentId: row.studentId,
         type: "GRADE",
-        title: `📊 Nouvelle note : ${student.firstName} ${student.lastName}`,
+        title: `Nouvelle note : ${student.firstName} ${student.lastName}`,
         message: `Une note de ${row.score}/${maxScore} a été enregistrée en ${assignment.subject.name} pour l'examen "${title}".`,
         link: `/s/${schoolId}/parent`,
       });

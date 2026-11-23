@@ -342,12 +342,12 @@ export function ParentAttendanceClient({
       {/* Toast Notification */}
       {toastMessage && (
         <div className="flex items-center justify-between rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 shadow-sm animate-fade-in">
-          <span>✓ {toastMessage}</span>
+          <span> {toastMessage}</span>
           <button
             onClick={() => setToastMessage(null)}
             className="text-emerald-700 hover:text-emerald-900 font-bold"
           >
-            ✕
+            
           </button>
         </div>
       )}
@@ -394,7 +394,7 @@ export function ParentAttendanceClient({
           }}
           className="inline-flex items-center gap-2 rounded-xl bg-[#002b5b] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#003d80]"
         >
-          <span>📅</span>
+          <span></span>
           <span>Signaler une absence prévue</span>
         </button>
       </div>
@@ -455,7 +455,7 @@ export function ParentAttendanceClient({
               : "bg-rose-50 text-rose-700 hover:bg-rose-100/70 border border-rose-200"
           }`}
         >
-          ⚠️ À justifier ({unjustifiedCount})
+          À justifier ({unjustifiedCount})
         </button>
         <button
           type="button"
@@ -466,7 +466,7 @@ export function ParentAttendanceClient({
               : "bg-amber-50 text-amber-800 hover:bg-amber-100/70 border border-amber-200"
           }`}
         >
-          ⏳ En cours de vérification ({pendingCount})
+          En cours de vérification ({pendingCount})
         </button>
         <button
           type="button"
@@ -477,7 +477,7 @@ export function ParentAttendanceClient({
               : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70 border border-emerald-200"
           }`}
         >
-          ✓ Régularisées ({justifiedCount})
+           Régularisées ({justifiedCount})
         </button>
       </div>
 
@@ -523,7 +523,7 @@ export function ParentAttendanceClient({
                           {formatDate(a.date)}
                         </p>
                         <p className="text-[11px] text-[#4b6485]">
-                          {a.time ? `🕐 ${a.time}` : "Journée / Session"}
+                          {a.time ? ` ${a.time}` : "Journée / Session"}
                         </p>
                       </Td>
                       <Td>
@@ -558,7 +558,7 @@ export function ParentAttendanceClient({
                         {isJustified ? (
                           <div className="space-y-0.5">
                             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 border border-emerald-200">
-                              ✓ Justifiée & Validée
+                               Justifiée & Validée
                             </span>
                             <p className="text-xs text-[#4b6485] truncate">
                               {a.reason || "Validé par l'administration"}
@@ -567,7 +567,7 @@ export function ParentAttendanceClient({
                         ) : isPendingStatus ? (
                           <div className="space-y-0.5">
                             <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800 border border-amber-200">
-                              ⏳ En cours de vérification
+                              En cours de vérification
                             </span>
                             <p className="text-xs text-[#4b6485] truncate">
                               {a.justificationType || "Justificatif déposé"}
@@ -577,7 +577,7 @@ export function ParentAttendanceClient({
                         ) : isRejected ? (
                           <div className="space-y-0.5">
                             <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 border border-rose-200">
-                              ✕ Justificatif refusé
+                               Justificatif refusé
                             </span>
                             <p className="text-xs text-rose-600 truncate">
                               Motif : {a.rejectionReason || "Non recevable"}
@@ -586,7 +586,7 @@ export function ParentAttendanceClient({
                         ) : (
                           <div className="space-y-0.5">
                             <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 border border-rose-200">
-                              ⚠️ Non justifiée
+                              Non justifiée
                             </span>
                             <p className="text-[11px] text-[#64748b]">
                               Veuillez transmettre un justificatif
@@ -601,12 +601,12 @@ export function ParentAttendanceClient({
                             onClick={() => handleOpenJustifyModal(a)}
                             className="inline-flex items-center gap-1.5 rounded-xl border border-[#002b5b] bg-white px-3.5 py-1.5 text-xs font-bold text-[#002b5b] shadow-2xs hover:bg-[#002b5b] hover:text-white transition"
                           >
-                            <span>📝</span>
+                            <span></span>
                             <span>{isPendingStatus ? "Modifier" : "Justifier"}</span>
                           </button>
                         ) : (
                           <span className="text-xs font-bold text-emerald-600">
-                            En règle ✓
+                            En règle 
                           </span>
                         )}
                       </Td>
@@ -642,13 +642,13 @@ export function ParentAttendanceClient({
                 onClick={closeJustifyModal}
                 className="rounded-lg p-1 text-[#4b6485] hover:bg-slate-100 text-lg font-bold"
               >
-                ✕
+                
               </button>
             </div>
 
             {errorMessage && (
               <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
-                ⚠️ {errorMessage}
+                {errorMessage}
               </div>
             )}
 
@@ -663,11 +663,11 @@ export function ParentAttendanceClient({
                   className="w-full rounded-xl border border-line bg-[#f8fafc] px-3.5 py-2.5 text-sm font-semibold text-[#002b5b] focus:border-[#002b5b] focus:outline-hidden"
                   required
                 >
-                  <option value="Certificat médical">🩺 Certificat médical / Maladie</option>
-                  <option value="Rendez-vous médical">🏥 Rendez-vous médical spécialiste</option>
-                  <option value="Raison familiale impérieuse">👨‍👩‍👧 Raison familiale impérieuse</option>
-                  <option value="Événement imprévu / Transport">🚌 Événement imprévu / Problème de transport</option>
-                  <option value="Mot d'absence des parents">✉️ Mot d'absence des parents</option>
+                  <option value="Certificat médical"> Certificat médical / Maladie</option>
+                  <option value="Rendez-vous médical">Rendez-vous médical spécialiste</option>
+                  <option value="Raison familiale impérieuse">Raison familiale impérieuse</option>
+                  <option value="Événement imprévu / Transport"> Événement imprévu / Problème de transport</option>
+                  <option value="Mot d'absence des parents"> Mot d'absence des parents</option>
                   <option value="Autre motif">Autre motif légitime</option>
                 </select>
               </div>
@@ -738,14 +738,14 @@ export function ParentAttendanceClient({
                         onClick={takeSnapshot}
                         className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 shadow-md transition"
                       >
-                        📸 Prendre la photo
+                        Prendre la photo
                       </button>
                       <button
                         type="button"
                         onClick={stopCamera}
                         className="inline-flex items-center gap-1 rounded-xl bg-slate-700 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-600 transition"
                       >
-                        ✕ Annuler
+                         Annuler
                       </button>
                     </div>
                   </div>
@@ -767,9 +767,9 @@ export function ParentAttendanceClient({
                       <option value="" disabled>
                         Choisir une source...
                       </option>
-                      <option value="CAMERA">📷 Prendre une photo</option>
-                      <option value="GALLERY">🖼️ Galerie photos / Image</option>
-                      <option value="FILE">📁 Importer un document / PDF</option>
+                      <option value="CAMERA">Prendre une photo</option>
+                      <option value="GALLERY">Galerie photos / Image</option>
+                      <option value="FILE">Importer un document / PDF</option>
                     </select>
                   </div>
 
@@ -777,7 +777,7 @@ export function ParentAttendanceClient({
                     {file ? (
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 border border-emerald-300 px-2.5 py-1 text-xs font-bold text-emerald-800 shadow-2xs">
-                          <span>✓</span>
+                          <span></span>
                           <span>1 fichier uploadé</span>
                         </span>
                         <span className="text-xs text-[#4b6485] font-medium truncate max-w-[150px]">
@@ -789,7 +789,7 @@ export function ParentAttendanceClient({
                           className="text-xs text-rose-600 hover:text-rose-800 font-bold p-1 ml-1"
                           title="Supprimer le fichier"
                         >
-                          ✕
+                          
                         </button>
                       </div>
                     ) : (
@@ -846,13 +846,13 @@ export function ParentAttendanceClient({
                 onClick={() => setIsDeclareOpen(false)}
                 className="rounded-lg p-1 text-[#4b6485] hover:bg-slate-100 text-lg font-bold"
               >
-                ✕
+                
               </button>
             </div>
 
             {errorMessage && (
               <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
-                ⚠️ {errorMessage}
+                {errorMessage}
               </div>
             )}
 
@@ -899,9 +899,9 @@ export function ParentAttendanceClient({
                   className="w-full rounded-xl border border-line bg-[#f8fafc] px-3.5 py-2.5 text-sm font-semibold text-[#002b5b] focus:border-[#002b5b] focus:outline-hidden"
                   required
                 >
-                  <option value="Rendez-vous médical planifié">🏥 Rendez-vous médical planifié</option>
-                  <option value="Événement familial prévu">👨‍👩‍👧 Événement familial prévu</option>
-                  <option value="Convocation officielle">🏛️ Convocation administrative / officielle</option>
+                  <option value="Rendez-vous médical planifié">Rendez-vous médical planifié</option>
+                  <option value="Événement familial prévu">Événement familial prévu</option>
+                  <option value="Convocation officielle">Convocation administrative / officielle</option>
                   <option value="Autre empêchement">Autre empêchement prévisible</option>
                 </select>
               </div>

@@ -3,6 +3,7 @@ import { requireSchoolAccess } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/ui";
 import { schoolTrail } from "@/components/breadcrumbs";
+import { ComptableNavTabs } from "@/components/comptable-nav-tabs";
 import { ComptableRemindersClient } from "@/components/comptable-reminders-client";
 import { fullName } from "@/lib/utils";
 
@@ -79,6 +80,8 @@ export default async function FinanceRemindersPage({
           </Link>
         }
       />
+
+      <ComptableNavTabs schoolId={schoolId} />
 
       <ComptableRemindersClient schoolId={schoolId} fees={formatted} />
     </div>

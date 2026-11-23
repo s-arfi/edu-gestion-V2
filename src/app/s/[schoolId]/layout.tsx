@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getSessionUser, requireSchoolAccess } from "@/lib/auth";
+import { logoutAction } from "@/app/actions/auth";
 import { SchoolNav, type NavSection } from "@/components/school-nav";
 import { FlashToast } from "@/components/flash-toast";
 import { NotificationBell } from "@/components/notification-bell";
@@ -96,7 +97,6 @@ export default async function SchoolLayout({
       { href: `${base}/director/pedagogy`, label: "Pilotage pédagogique" },
       { href: `${base}/director/bulletins`, label: "Signature des bulletins" },
       { href: `${base}/director/curriculum`, label: "Avancement des cours" },
-      { href: `${base}/director/finance`, label: "Supervision financière" },
       { href: `${base}/director/teachers`, label: "Volume horaire RH" },
       { href: `${base}/audit`, label: "Audit Logs & Sécurité" },
     ];
@@ -122,10 +122,8 @@ export default async function SchoolLayout({
         title: "B. GESTION SCOLAIRE",
         items: [
           { href: `${base}/students`, label: "Élèves" },
-          { href: `${base}/students/import-export`, label: "Import / Export Élèves (CSV/Excel)" },
           { href: `${base}/admissions`, label: "Admissions et inscriptions" },
           { href: `${base}/subjects`, label: "Matières et programmes" },
-          { href: `${base}/subjects/import-export`, label: "Import / Export Matières (CSV/Excel)" },
           { href: `${base}/teachers`, label: "Enseignants et personnel" },
         ],
       },
@@ -135,25 +133,20 @@ export default async function SchoolLayout({
           { href: `${base}/attendance`, label: "Présences et absences" },
           { href: `${base}/schedule`, label: "Emplois du temps" },
           { href: `${base}/grades`, label: "Examens et notes" },
-          { href: `${base}/homework`, label: "Devoirs et évaluations" },
         ],
       },
       {
         title: "D. GESTION ADMINISTRATIVE",
         items: [
-          { href: `${base}/payments`, label: "Supervision financière globale" },
-          { href: `${base}/finance`, label: "Accès Espace Comptable" },
           { href: `${base}/communication`, label: "Communication" },
           { href: `${base}/documents`, label: "Documents" },
           { href: `${base}/library`, label: "Bibliothèque" },
-          { href: `${base}/services`, label: "Transport et cantine" },
         ],
       },
       {
         title: "E. CONFIGURATION & SÉCURITÉ",
         items: [
           { href: `${base}/users`, label: "Utilisateurs et permissions" },
-          { href: `${base}/audit`, label: "Permissions & Audit Logs" },
           { href: `${base}/years`, label: "Années scolaires & Clôture" },
           { href: `${base}/settings`, label: "Paramètres de l'établissement" },
         ],
@@ -204,21 +197,21 @@ export default async function SchoolLayout({
             <span className="text-slate-300">·</span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef5fc] px-2.5 py-0.5 text-xs font-bold text-[#002b5b]">
               {role === "STUDENT"
-                ? "🎒 Espace Élève"
+                ? "Espace Élève"
                 : role === "TEACHER"
-                  ? "👨‍🏫 Espace Enseignant"
+                  ? "Espace Enseignant"
                   : role === "PARENT"
-                    ? "👨‍👩‍👧 Espace Parent"
+                    ? "Espace Parent"
                     : role === "COMPTABLE"
-                      ? "💼 Espace Comptabilité"
+                      ? "Espace Comptabilité"
                       : role === "DIRECTOR"
-                        ? "🎓 Espace Direction"
-                        : "🏛️ Espace Administration"}
+                        ? "Espace Direction"
+                        : "Espace Administration"}
             </span>
           </div>
 
           <div className="flex items-center gap-4">
-            {/* 🔔 Bouton de notification en haut */}
+            {/* Bouton de notification en haut */}
             <NotificationBell
               schoolId={schoolId}
               unreadCount={unread}
@@ -239,6 +232,16 @@ export default async function SchoolLayout({
                 <p className="text-[10px] text-[#5a7199]">{roleLabel}</p>
               </div>
             </div>
+
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
+                title="Se déconnecter"
+              >
+                Déconnexion
+              </button>
+            </form>
           </div>
         </header>
 

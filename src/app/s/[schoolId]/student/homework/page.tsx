@@ -74,7 +74,7 @@ export default async function StudentHomeworkPage({
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <PageHeader
-        title="📝 Mes Devoirs & Travaux à Rendre"
+        title="Mes Devoirs & Travaux à Rendre"
         description={`Classe de ${enrollment.class.name} · Consultez les consignes de vos professeurs et déposez vos travaux en ligne.`}
       />
 

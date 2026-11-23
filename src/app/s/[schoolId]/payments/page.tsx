@@ -251,8 +251,7 @@ export default async function PaymentsPage({
       <div className="mb-6 rounded-xl border border-sky-200 bg-sky-50/80 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center font-bold text-lg shrink-0">
-            💼
-          </div>
+            </div>
           <div>
             <h4 className="text-sm font-bold text-[#002b5b]">
               Gestion de la caisse et encaissements déléguée au Comptable

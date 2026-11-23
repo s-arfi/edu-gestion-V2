@@ -94,7 +94,7 @@ export function StudentCoursesClient({
       {/* Grille des cours */}
       {filteredCourses.length === 0 ? (
         <Card className="p-10 text-center">
-          <p className="text-4xl mb-2">📚</p>
+          <p className="text-4xl mb-2"></p>
           <h3 className="font-bold text-[#002b5b] text-base">Aucun cours disponible</h3>
           <p className="text-xs text-[#5a7199] mt-1">
             {searchQuery
@@ -112,7 +112,7 @@ export function StudentCoursesClient({
               <div>
                 <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-3">
                   <span className="rounded-lg bg-[#eaf2fb] px-2.5 py-1 text-xs font-bold text-[#002b5b]">
-                    📖 {c.subjectName}
+                    {c.subjectName}
                   </span>
                   {c.chapter && (
                     <span className="rounded-full bg-[#f4f8fc] px-2.5 py-0.5 text-[11px] font-semibold text-[#4b6485] border border-line">
@@ -132,8 +132,8 @@ export function StudentCoursesClient({
                 )}
 
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#4b6485]">
-                  <span>👨‍🏫 Prof. {c.teacherName}</span>
-                  <span>📅 Mis en ligne le {formatDate(c.createdAt)}</span>
+                  <span>Prof. {c.teacherName}</span>
+                  <span>Mis en ligne le {formatDate(c.createdAt)}</span>
                 </div>
               </div>
 
@@ -146,7 +146,7 @@ export function StudentCoursesClient({
                     rel="noreferrer"
                     className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#002b5b] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1a4a82] active:scale-95 transition"
                   >
-                    <span>📥</span>
+                    <span></span>
                     <span>
                       Télécharger le support {c.fileName ? `(${c.fileName})` : ""}
                     </span>

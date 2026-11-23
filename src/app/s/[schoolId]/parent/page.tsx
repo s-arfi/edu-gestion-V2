@@ -139,12 +139,12 @@ export default async function ParentDashboard({
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start sm:items-center gap-4">
             <span className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-xl bg-[#8fe3cf] text-2xl sm:text-3xl font-black text-[#002b5b] shadow-md border border-white/20">
-              {parent.firstName ? parent.firstName.charAt(0).toUpperCase() : "👨‍👩‍👧"}
+              {parent.firstName ? parent.firstName.charAt(0).toUpperCase() : ""}
             </span>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#8fe3cf] border border-white/10">
-                  👨‍👩‍👧 Espace Parent & Responsable Légal
+                  Espace Parent & Responsable Légal
                 </span>
                 {children[0] && (
                   <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-slate-200 border border-white/10">
@@ -156,7 +156,7 @@ export default async function ParentDashboard({
                 )}
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                Bonjour, {parent.firstName} 👋
+                Bonjour, {parent.firstName}
               </h1>
               <p className="text-sm font-medium text-[#d7e6fb]">
                 Portail officiel de suivi pédagogique, assiduité et démarches administratives
@@ -171,7 +171,7 @@ export default async function ParentDashboard({
                 variant="secondary"
                 className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs sm:text-sm font-semibold rounded-lg transition"
               >
-                📑 Demander un document
+                Demander un document
               </Button>
             </Link>
             <Link href={`/s/${schoolId}/parent/attendance`}>
@@ -180,7 +180,7 @@ export default async function ParentDashboard({
                 variant="secondary"
                 className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs sm:text-sm font-semibold rounded-lg transition"
               >
-                ⏱️ Justifier absence
+                ⏱ Justifier absence
               </Button>
             </Link>
             <Link href={`/s/${schoolId}/parent/grades`}>
@@ -189,7 +189,7 @@ export default async function ParentDashboard({
                 variant="secondary"
                 className="bg-[#8fe3cf] text-[#002b5b] border-transparent hover:bg-[#7ed1be] text-xs sm:text-sm font-bold rounded-lg shadow-xs transition"
               >
-                📊 Relevé de notes
+                Relevé de notes
               </Button>
             </Link>
             <form action={markAllNotificationsReadAction.bind(null, schoolId)}>
@@ -210,8 +210,7 @@ export default async function ParentDashboard({
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-rose-300 bg-rose-50/90 p-5 shadow-sm">
           <div className="flex items-center gap-3.5">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-xl text-white shadow-xs">
-              ⚠️
-            </span>
+              </span>
             <div>
               <h3 className="text-sm font-bold text-rose-900">
                 {urgentUnjustified.length} absence(s) nécessitant une justification
@@ -236,7 +235,7 @@ export default async function ParentDashboard({
           href={`/s/${schoolId}/parent/grades`}
           className="group flex flex-col items-center justify-center rounded-2xl border border-line bg-white p-4 text-center shadow-xs transition hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/15"
         >
-          <span className="text-2xl transition group-hover:scale-110">📊</span>
+          <span className="text-2xl transition group-hover:scale-110"></span>
           <span className="mt-2 text-xs font-bold text-[#002b5b]">Relevé de notes</span>
           <span className="text-[10px] text-[#4b6485]">Notes & Coefficients</span>
         </Link>
@@ -245,7 +244,7 @@ export default async function ParentDashboard({
           href={`/s/${schoolId}/parent/attendance`}
           className="group flex flex-col items-center justify-center rounded-2xl border border-line bg-white p-4 text-center shadow-xs transition hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/15"
         >
-          <span className="text-2xl transition group-hover:scale-110">⏱️</span>
+          <span className="text-2xl transition group-hover:scale-110">⏱</span>
           <span className="mt-2 text-xs font-bold text-[#002b5b]">Assiduité</span>
           <span className="text-[10px] text-[#4b6485]">
             {urgentUnjustified.length > 0
@@ -258,7 +257,7 @@ export default async function ParentDashboard({
           href={`/s/${schoolId}/parent/documents`}
           className="group flex flex-col items-center justify-center rounded-2xl border border-line bg-white p-4 text-center shadow-xs transition hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/15"
         >
-          <span className="text-2xl transition group-hover:scale-110">📑</span>
+          <span className="text-2xl transition group-hover:scale-110"></span>
           <span className="mt-2 text-xs font-bold text-[#002b5b]">Documents</span>
           <span className="text-[10px] text-[#4b6485]">Certificats scolaires</span>
         </Link>
@@ -267,7 +266,7 @@ export default async function ParentDashboard({
           href={`/s/${schoolId}/parent/schedule`}
           className="group flex flex-col items-center justify-center rounded-2xl border border-line bg-white p-4 text-center shadow-xs transition hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/15"
         >
-          <span className="text-2xl transition group-hover:scale-110">📅</span>
+          <span className="text-2xl transition group-hover:scale-110"></span>
           <span className="mt-2 text-xs font-bold text-[#002b5b]">Emploi du temps</span>
           <span className="text-[10px] text-[#4b6485]">Planning des cours</span>
         </Link>
@@ -276,7 +275,7 @@ export default async function ParentDashboard({
           href={`/s/${schoolId}/parent/payments`}
           className="group flex flex-col items-center justify-center rounded-2xl border border-line bg-white p-4 text-center shadow-xs transition hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/15"
         >
-          <span className="text-2xl transition group-hover:scale-110">💳</span>
+          <span className="text-2xl transition group-hover:scale-110"></span>
           <span className="mt-2 text-xs font-bold text-[#002b5b]">Paiements</span>
           <span className="text-[10px] text-[#4b6485]">Frais de scolarité</span>
         </Link>
@@ -324,25 +323,25 @@ export default async function ParentDashboard({
                       href={`/s/${schoolId}/parent/grades?studentId=${student.id}`}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-[#002b5b] bg-[#002b5b] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#003d80] shadow-2xs"
                     >
-                      📊 Relevé de notes
+                      Relevé de notes
                     </Link>
                     <Link
                       href={`/s/${schoolId}/parent/attendance`}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-[#f4f8fc] px-3.5 py-1.5 text-xs font-semibold text-[#002b5b] transition hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20"
                     >
-                      ⏱️ Justifier absence
+                      ⏱ Justifier absence
                     </Link>
                     <Link
                       href={`/s/${schoolId}/parent/documents`}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-[#f4f8fc] px-3.5 py-1.5 text-xs font-semibold text-[#002b5b] transition hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20"
                     >
-                      📑 Certificats
+                      Certificats
                     </Link>
                     <Link
                       href={`/s/${schoolId}/parent/schedule`}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-[#f4f8fc] px-3.5 py-1.5 text-xs font-semibold text-[#002b5b] transition hover:border-[#8fe3cf] hover:bg-[#8fe3cf]/20"
                     >
-                      📅 Planning
+                      Planning
                     </Link>
                   </div>
                 </div>
@@ -404,7 +403,7 @@ export default async function ParentDashboard({
 
                     {student.attendances.length === 0 ? (
                       <p className="text-xs text-emerald-700 font-semibold">
-                        ✓ Aucune absence signalée
+                         Aucune absence signalée
                       </p>
                     ) : (
                       <ul className="space-y-2">
@@ -427,10 +426,10 @@ export default async function ParentDashboard({
                                 </p>
                                 <p className="text-[10px] text-[#4b6485] truncate">
                                   {isJustified
-                                    ? "✓ Justifiée"
+                                    ? " Justifiée"
                                     : isPendingStatus
-                                      ? "⏳ En attente validation"
-                                      : "⚠️ Non justifiée"}
+                                      ? "En attente validation"
+                                      : "Non justifiée"}
                                 </p>
                               </div>
                               <Badge
@@ -550,7 +549,7 @@ export default async function ParentDashboard({
                         }
                       >
                         {req.status === "VALIDEE"
-                          ? "✓ Validée & Disponible"
+                          ? " Validée & Disponible"
                           : req.status === "REJETEE"
                             ? "Refusée"
                             : "En cours d'instruction"}

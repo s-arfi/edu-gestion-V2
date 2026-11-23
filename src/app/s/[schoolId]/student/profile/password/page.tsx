@@ -37,8 +37,7 @@ export default async function StudentPasswordChangePage({
       <div className="rounded-2xl bg-gradient-to-r from-[#002b5b] to-[#1a4a82] p-6 text-white shadow-lg">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8fe3cf] text-2xl text-[#002b5b] shadow-inner font-bold">
-            🔑
-          </div>
+            </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold font-[family-name:var(--font-fraunces)]">
               Modifier mon mot de passe
@@ -53,7 +52,7 @@ export default async function StudentPasswordChangePage({
       {/* Conseils de sécurité */}
       <div className="rounded-xl border border-[#bce8df] bg-[#eefcf9] p-4 text-xs text-[#0d4a3e] space-y-1.5 shadow-xs">
         <div className="flex items-center gap-2 font-bold text-[#002b5b]">
-          <span>💡</span>
+          <span></span>
           <span>Conseils pour un mot de passe sécurisé :</span>
         </div>
         <ul className="list-disc list-inside space-y-1 pl-1 text-[#155a4d]">
@@ -66,7 +65,7 @@ export default async function StudentPasswordChangePage({
       {/* Formulaire de changement */}
       <Card className="p-6 sm:p-8 shadow-sm border border-[#c9d7ee]">
         <h2 className="text-sm font-bold uppercase tracking-wider text-[#0c2340] mb-4 border-b border-[#eef2f7] pb-3 flex items-center gap-2">
-          <span>🔒</span>
+          <span></span>
           <span>Formulaire de modification</span>
         </h2>
         <StudentPasswordChangeForm

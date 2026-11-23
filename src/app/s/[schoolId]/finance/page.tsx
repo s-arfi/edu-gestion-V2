@@ -11,6 +11,7 @@ import {
   EmptyState,
 } from "@/components/ui";
 import { schoolTrail } from "@/components/breadcrumbs";
+import { ComptableNavTabs } from "@/components/comptable-nav-tabs";
 import { formatDate, formatMoney, fullName } from "@/lib/utils";
 
 export default async function FinanceDashboardPage({
@@ -107,6 +108,9 @@ export default async function FinanceDashboardPage({
         }
       />
 
+      {/* Navigation Défilante Onglets Comptabilité */}
+      <ComptableNavTabs schoolId={schoolId} />
+
       {/* KPI Cards Financiers */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
@@ -160,8 +164,8 @@ export default async function FinanceDashboardPage({
           href={`/s/${schoolId}/finance/payments`}
           className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#002b5b] transition shadow-xs flex items-center gap-3"
         >
-          <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-lg">
-            🧾
+          <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xs uppercase">
+            REC
           </div>
           <div>
             <div className="text-xs font-bold text-[#002b5b]">Encaissements & Reçus</div>
@@ -173,8 +177,8 @@ export default async function FinanceDashboardPage({
           href={`/s/${schoolId}/finance/expenses`}
           className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#002b5b] transition shadow-xs flex items-center gap-3"
         >
-          <div className="w-10 h-10 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center font-bold text-lg">
-            📉
+          <div className="w-10 h-10 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center font-bold text-xs uppercase">
+            DEP
           </div>
           <div>
             <div className="text-xs font-bold text-[#002b5b]">Charges de l'École</div>
@@ -186,8 +190,8 @@ export default async function FinanceDashboardPage({
           href={`/s/${schoolId}/finance/cash-register`}
           className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#002b5b] transition shadow-xs flex items-center gap-3"
         >
-          <div className="w-10 h-10 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center font-bold text-lg">
-            💵
+          <div className="w-10 h-10 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center font-bold text-xs uppercase">
+            CAI
           </div>
           <div>
             <div className="text-xs font-bold text-[#002b5b]">Journal de Caisse</div>
@@ -199,8 +203,8 @@ export default async function FinanceDashboardPage({
           href={`/s/${schoolId}/finance/reminders`}
           className="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-[#002b5b] transition shadow-xs flex items-center gap-3"
         >
-          <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-lg">
-            🔔
+          <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-xs uppercase">
+            REL
           </div>
           <div>
             <div className="text-xs font-bold text-[#002b5b]">Relances Impayés</div>

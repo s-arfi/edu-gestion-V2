@@ -94,7 +94,7 @@ export async function submitHomeworkAction(
       schoolId,
       userId: homework.teacher.user.id,
       type: "SCHEDULE",
-      title: `📝 Devoir rendu : ${student.firstName} ${student.lastName}`,
+      title: `Devoir rendu : ${student.firstName} ${student.lastName}`,
       message: `${student.firstName} ${student.lastName} a rendu son devoir pour "${homework.title}" (${homework.subject.name}).`,
       link: `/s/${schoolId}/homework`,
     });
@@ -182,7 +182,7 @@ export async function createHomeworkAction(schoolId: string, formData: FormData)
         schoolId,
         userId: student.userId,
         type: "SCHEDULE",
-        title: `📝 Nouveau devoir à rendre : ${homework.subject.name}`,
+        title: `Nouveau devoir à rendre : ${homework.subject.name}`,
         message: `Un devoir "${title}" a été donné pour le ${formattedDueDate}. Rendez votre travail en ligne.`,
         link: `/s/${schoolId}/student/homework`,
       });
@@ -192,7 +192,7 @@ export async function createHomeworkAction(schoolId: string, formData: FormData)
       schoolId,
       studentId: student.id,
       type: "SCHEDULE",
-      title: `📝 Devoir donné : ${homework.subject.name}`,
+      title: `Devoir donné : ${homework.subject.name}`,
       message: `Un devoir "${title}" est à rendre pour le ${formattedDueDate} (${homework.class.name}).`,
       link: `/s/${schoolId}/parent`,
     });

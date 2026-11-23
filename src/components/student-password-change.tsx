@@ -63,14 +63,14 @@ export function StudentPasswordChangeForm({
     <div className="space-y-4">
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-bold text-red-700 animate-in fade-in">
-          ❌ {error}
+          {error}
         </div>
       )}
 
       {success && (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-[#8fe3cf] bg-[#d7f6ee] p-4 text-xs font-bold text-[#002b5b] shadow-sm animate-in fade-in">
           <div className="flex items-center gap-2">
-            <span>🎉</span>
+            <span></span>
             <span>{success}</span>
           </div>
           {backHref && (
@@ -146,7 +146,7 @@ export function StudentPasswordChangeForm({
             disabled={isPending || !currentPassword || !newPassword || !confirmPassword}
             className="bg-[#002b5b] hover:bg-[#001e42] text-white px-6 py-2.5 text-xs font-bold shadow-sm"
           >
-            {isPending ? "Mise à jour en cours..." : "🔒 Valider le nouveau mot de passe"}
+            {isPending ? "Mise à jour en cours..." : "Valider le nouveau mot de passe"}
           </Button>
         </div>
       </form>

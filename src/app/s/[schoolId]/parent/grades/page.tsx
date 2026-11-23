@@ -151,7 +151,7 @@ export default async function ParentGradesPage({
                     : "bg-[#f4f8fc] text-[#002b5b] hover:bg-[#8fe3cf]/20 border border-line"
                 }`}
               >
-                <span>👤 {fullName(child.firstName, child.lastName)}</span>
+                <span>{fullName(child.firstName, child.lastName)}</span>
                 <span
                   className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                     isSelected ? "bg-white/20 text-white" : "bg-white text-[#4b6485] border border-line"
@@ -191,13 +191,13 @@ export default async function ParentGradesPage({
             href={`/s/${schoolId}/parent/bulletins`}
             className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-[#002b5b] shadow-2xs hover:bg-[#8fe3cf]/20 transition"
           >
-            📜 Voir bulletins officiels
+            Voir bulletins officiels
           </Link>
           <Link
             href={`/s/${schoolId}/parent/attendance`}
             className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-bold text-[#002b5b] shadow-2xs hover:bg-[#8fe3cf]/20 transition"
           >
-            ⏱️ Absences de l'enfant
+            ⏱ Absences de l'enfant
           </Link>
         </div>
       </div>
@@ -262,7 +262,7 @@ export default async function ParentGradesPage({
           </p>
           <p className="mt-0.5 text-[11px] text-emerald-800 font-medium">
             {publishedSemesterAverage !== null
-              ? "✓ Bulletin officiel publié"
+              ? " Bulletin officiel publié"
               : "En attente de publication officielle"}
           </p>
         </div>

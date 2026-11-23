@@ -38,25 +38,41 @@ function getNotificationIcon(type: string) {
   switch (type) {
     case "GRADE":
       return {
-        icon: "📊",
+        icon: (
+          <svg className="w-4 h-4 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+        ),
         bg: "bg-blue-100 text-blue-700 border-blue-200",
         label: "Note",
       };
     case "SCHEDULE":
       return {
-        icon: "📅",
+        icon: (
+          <svg className="w-4 h-4 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        ),
         bg: "bg-amber-100 text-amber-700 border-amber-200",
         label: "Examen / Planning",
       };
     case "ATTENDANCE":
       return {
-        icon: "📝",
+        icon: (
+          <svg className="w-4 h-4 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+        ),
         bg: "bg-rose-100 text-rose-700 border-rose-200",
         label: "Vie scolaire",
       };
     default:
       return {
-        icon: "🔔",
+        icon: (
+          <svg className="w-4 h-4 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        ),
         bg: "bg-[#e4ecf8] text-[#002b5b] border-[#c9d7ee]",
         label: "Information",
       };
@@ -162,7 +178,17 @@ export function NotificationBell({
         aria-label="Notifications"
         title="Notifications"
       >
-        <span className="text-lg">🔔</span>
+        <svg
+          className="w-5 h-5 fill-none stroke-current"
+          strokeWidth="2"
+          viewBox="0 0 24 24"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+          />
+        </svg>
 
         {/* Badge compteur de notifications non lues */}
         {unread > 0 && (
@@ -179,7 +205,7 @@ export function NotificationBell({
           <div className="flex items-center justify-between border-b border-[#eef2f7] bg-[#f8fafc] px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="text-base font-bold text-[#002b5b]">
-                🔔 Notifications
+                Notifications
               </span>
               {unread > 0 && (
                 <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
@@ -204,7 +230,7 @@ export function NotificationBell({
           <div className="max-h-96 divide-y divide-[#f1f5f9] overflow-y-auto">
             {items.length === 0 ? (
               <div className="p-8 text-center text-xs text-[#5a7199]">
-                <span className="text-3xl block mb-2">🎉</span>
+                <span className="text-3xl block mb-2"></span>
                 <p className="font-bold text-[#002b5b]">Aucune notification</p>
                 <p className="mt-1">
                   Tu seras prévenu dès qu&apos;un professeur ajoutera une note ou une date d&apos;examen.

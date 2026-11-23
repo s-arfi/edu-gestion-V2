@@ -118,7 +118,7 @@ export default async function AttendancePage({
         <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50/60 p-5 shadow-xs space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="text-xl">⏳</span>
+              <span className="text-xl"></span>
               <div>
                 <h3 className="font-bold text-sm text-amber-900">
                   Justificatifs d&apos;absence en attente de validation ({pendingJustifications.length})
@@ -146,7 +146,7 @@ export default async function AttendancePage({
                     </span>
                   </div>
                   <p className="text-xs text-[#4b6485] mt-0.5">
-                    📅 Absence du {formatDate(item.date)} ({item.time || "08h00 - 10h00"}) · {item.subject?.name || "Matière"}
+                    Absence du {formatDate(item.date)} ({item.time || "08h00 - 10h00"}) · {item.subject?.name || "Matière"}
                   </p>
                   <p className="text-xs text-[#002b5b] font-semibold mt-1">
                     Motif : {item.justificationType || "Certificat médical"}
@@ -162,7 +162,6 @@ export default async function AttendancePage({
                       rel="noreferrer"
                       className="rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-semibold text-[#002b5b] hover:bg-[#f4f8fc] transition inline-flex items-center gap-1.5 shadow-xs"
                     >
-                      <span>🔒</span>
                       <span>Voir la pièce</span>
                     </a>
                   )}
@@ -177,7 +176,7 @@ export default async function AttendancePage({
                       type="submit"
                       className="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition cursor-pointer"
                     >
-                      ✓ Valider
+                       Valider
                     </button>
                   </form>
 
@@ -196,7 +195,7 @@ export default async function AttendancePage({
                       type="submit"
                       className="rounded-xl bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-rose-700 transition cursor-pointer"
                     >
-                      ✕ Refuser
+                       Refuser
                     </button>
                   </form>
                 </div>

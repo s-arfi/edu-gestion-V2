@@ -15,6 +15,7 @@ import {
   EmptyState,
 } from "@/components/ui";
 import { schoolTrail } from "@/components/breadcrumbs";
+import { ComptableNavTabs } from "@/components/comptable-nav-tabs";
 import { recordExpenseAction } from "@/app/actions/finance";
 import { formatDate, formatMoney } from "@/lib/utils";
 
@@ -76,6 +77,8 @@ export default async function FinanceExpensesPage({
         }
       />
 
+      <ComptableNavTabs schoolId={schoolId} />
+
       <div className="grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
         <div className="space-y-4">
           {/* Barre de filtre par catégorie */}
@@ -125,49 +128,51 @@ export default async function FinanceExpensesPage({
                 <EmptyState message="Aucune charge enregistrée pour cette sélection." />
               </div>
             ) : (
-              <Table>
-                <thead>
-                  <tr>
-                    <Th>Date</Th>
-                    <Th>Intitulé / Pièce</Th>
-                    <Th>Catégorie</Th>
-                    <Th>Bénéficiaire / Prestataire</Th>
-                    <Th>Paiement</Th>
-                    <Th><div className="text-right">Montant</div></Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {expenses.map((exp) => (
-                    <tr key={exp.id} className="hover:bg-slate-50/60 transition">
-                      <Td className="text-xs text-slate-500 whitespace-nowrap">
-                        {formatDate(exp.date)}
-                      </Td>
-                      <Td>
-                        <div className="font-bold text-xs text-slate-900">
-                          {exp.title}
-                        </div>
-                        {exp.reference && (
-                          <div className="text-[11px] font-mono text-slate-400">
-                            Réf: {exp.reference}
-                          </div>
-                        )}
-                      </Td>
-                      <Td>
-                        <Badge tone="neutral">{exp.category}</Badge>
-                      </Td>
-                      <Td className="text-xs text-slate-700">
-                        {exp.supplier || "—"}
-                      </Td>
-                      <Td className="text-xs font-mono uppercase text-slate-600">
-                        {exp.paymentMethod}
-                      </Td>
-                      <Td className="text-right font-black text-rose-700 text-xs">
-                        {formatMoney(exp.amount)}
-                      </Td>
+              <div className="max-h-[480px] overflow-y-auto overflow-x-auto divide-y divide-slate-100">
+                <Table>
+                  <thead>
+                    <tr>
+                      <Th>Date</Th>
+                      <Th>Intitulé / Pièce</Th>
+                      <Th>Catégorie</Th>
+                      <Th>Bénéficiaire / Prestataire</Th>
+                      <Th>Paiement</Th>
+                      <Th><div className="text-right">Montant</div></Th>
                     </tr>
-                  ))}
-                </tbody>
-              </Table>
+                  </thead>
+                  <tbody>
+                    {expenses.map((exp) => (
+                      <tr key={exp.id} className="hover:bg-slate-50/60 transition">
+                        <Td className="text-xs text-slate-500 whitespace-nowrap">
+                          {formatDate(exp.date)}
+                        </Td>
+                        <Td>
+                          <div className="font-bold text-xs text-slate-900">
+                            {exp.title}
+                          </div>
+                          {exp.reference && (
+                            <div className="text-[11px] font-mono text-slate-400">
+                              Réf: {exp.reference}
+                            </div>
+                          )}
+                        </Td>
+                        <Td>
+                          <Badge tone="neutral">{exp.category}</Badge>
+                        </Td>
+                        <Td className="text-xs text-slate-700">
+                          {exp.supplier || "—"}
+                        </Td>
+                        <Td className="text-xs font-mono uppercase text-slate-600">
+                          {exp.paymentMethod}
+                        </Td>
+                        <Td className="text-right font-black text-rose-700 text-xs">
+                          {formatMoney(exp.amount)}
+                        </Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              </div>
             )}
           </Card>
         </div>

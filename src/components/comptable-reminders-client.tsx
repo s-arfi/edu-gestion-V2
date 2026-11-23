@@ -111,80 +111,81 @@ export function ComptableRemindersClient({ schoolId, fees }: Props) {
             Aucun impayé trouvé pour ces critères.
           </div>
         ) : (
-          <Table>
-            <thead>
-              <tr>
-                <Th>Élève</Th>
-                <Th>Classe</Th>
-                <Th>Rubrique de frais</Th>
-                <Th>Échéance</Th>
-                <Th>Total Frais</Th>
-                <Th>Déjà payé</Th>
-                <Th>Reste dû</Th>
-                <Th>Statut</Th>
-                <Th><div className="text-right">Action Parent</div></Th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((f) => {
-                const isSent = successMap[f.id];
-                const isLoading = loadingId === f.id;
+          <div className="max-h-[480px] overflow-y-auto overflow-x-auto divide-y divide-slate-100">
+            <Table>
+              <thead>
+                <tr>
+                  <Th>Élève</Th>
+                  <Th>Classe</Th>
+                  <Th>Rubrique de frais</Th>
+                  <Th>Échéance</Th>
+                  <Th>Total Frais</Th>
+                  <Th>Déjà payé</Th>
+                  <Th>Reste dû</Th>
+                  <Th>Statut</Th>
+                  <Th><div className="text-right">Action Parent</div></Th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((f) => {
+                  const isSent = successMap[f.id];
+                  const isLoading = loadingId === f.id;
 
-                return (
-                  <tr key={f.id} className="hover:bg-slate-50/60 transition">
-                    <Td>
-                      <div className="font-bold text-xs text-slate-900">
-                        {f.studentName}
-                      </div>
-                      <div className="text-[11px] font-mono text-slate-400">
-                        {f.studentMatricule}
-                      </div>
-                    </Td>
-                    <Td className="text-xs text-slate-600 font-semibold">
-                      {f.className}
-                    </Td>
-                    <Td className="text-xs text-slate-800 font-medium">
-                      {f.feeName}
-                    </Td>
-                    <Td className="text-xs text-slate-500 whitespace-nowrap">
-                      {f.dueDate ? formatDate(f.dueDate) : "—"}
-                    </Td>
-                    <Td className="text-xs font-semibold text-slate-800">
-                      {formatMoney(f.amount)}
-                    </Td>
-                    <Td className="text-xs font-bold text-emerald-700">
-                      {formatMoney(f.paidAmount)}
-                    </Td>
-                    <Td className="text-xs font-black text-rose-600">
-                      {formatMoney(f.remainingAmount)}
-                    </Td>
-                    <Td>
-                      <Badge tone={f.status === "OVERDUE" ? "danger" : "warning"}>
-                        {f.status === "OVERDUE" ? "En retard" : "En attente"}
-                      </Badge>
-                    </Td>
-                    <Td className="text-right">
-                      {isSent ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded">
-                          ✓ Relance envoyée
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={isLoading}
-                          onClick={() => handleSendReminder(f.id)}
-                          className="px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition inline-flex items-center gap-1"
-                        >
-                          <span>🔔</span>
-                          <span>{isLoading ? "Envoi..." : "Relancer Parent"}</span>
-                        </button>
-                      )}
-                    </Td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
+                  return (
+                    <tr key={f.id} className="hover:bg-slate-50/60 transition">
+                      <Td>
+                        <div className="font-bold text-xs text-slate-900">
+                          {f.studentName}
+                        </div>
+                        <div className="text-[11px] font-mono text-slate-400">
+                          {f.studentMatricule}
+                        </div>
+                      </Td>
+                      <Td className="text-xs text-slate-600 font-semibold">
+                        {f.className}
+                      </Td>
+                      <Td className="text-xs text-slate-800 font-medium">
+                        {f.feeName}
+                      </Td>
+                      <Td className="text-xs text-slate-500 whitespace-nowrap">
+                        {f.dueDate ? formatDate(f.dueDate) : "—"}
+                      </Td>
+                      <Td className="text-xs font-semibold text-slate-800">
+                        {formatMoney(f.amount)}
+                      </Td>
+                      <Td className="text-xs font-bold text-emerald-700">
+                        {formatMoney(f.paidAmount)}
+                      </Td>
+                      <Td className="text-xs font-black text-rose-600">
+                        {formatMoney(f.remainingAmount)}
+                      </Td>
+                      <Td>
+                        <Badge tone={f.status === "OVERDUE" ? "danger" : "warning"}>
+                          {f.status === "OVERDUE" ? "En retard" : "En attente"}
+                        </Badge>
+                      </Td>
+                      <Td className="text-right">
+                        {isSent ? (
+                          <span className="inline-flex items-center text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded">
+                            Relance envoyée
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={() => handleSendReminder(f.id)}
+                            className="px-2.5 py-1 text-xs font-bold rounded-lg bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 transition inline-flex items-center"
+                          >
+                            <span>{isLoading ? "Envoi..." : "Relancer Parent"}</span>
+                          </button>
+                        )}
+                      </Td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </Table>
+          </div>
         )}
       </Card>
     </div>

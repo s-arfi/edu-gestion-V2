@@ -21,7 +21,7 @@ function getSubjectTheme(subjectName: string) {
       badge: "bg-blue-600 text-white",
       calendarHeader: "bg-blue-600 text-white",
       text: "text-blue-900",
-      icon: "📐",
+      icon: "",
     };
   }
   if (name.includes("fran")) {
@@ -31,7 +31,7 @@ function getSubjectTheme(subjectName: string) {
       badge: "bg-purple-600 text-white",
       calendarHeader: "bg-purple-600 text-white",
       text: "text-purple-900",
-      icon: "📚",
+      icon: "",
     };
   }
   if (name.includes("hist") || name.includes("géo")) {
@@ -41,7 +41,7 @@ function getSubjectTheme(subjectName: string) {
       badge: "bg-amber-600 text-white",
       calendarHeader: "bg-amber-600 text-white",
       text: "text-amber-900",
-      icon: "🌍",
+      icon: "",
     };
   }
   if (name.includes("svt") || name.includes("bio")) {
@@ -51,7 +51,7 @@ function getSubjectTheme(subjectName: string) {
       badge: "bg-emerald-600 text-white",
       calendarHeader: "bg-emerald-600 text-white",
       text: "text-emerald-900",
-      icon: "🔬",
+      icon: "",
     };
   }
   if (name.includes("angl") || name.includes("english")) {
@@ -61,7 +61,7 @@ function getSubjectTheme(subjectName: string) {
       badge: "bg-indigo-600 text-white",
       calendarHeader: "bg-indigo-600 text-white",
       text: "text-indigo-900",
-      icon: "🇬🇧",
+      icon: "",
     };
   }
   if (name.includes("arab") || name.includes("عرب")) {
@@ -71,7 +71,7 @@ function getSubjectTheme(subjectName: string) {
       badge: "bg-teal-700 text-white",
       calendarHeader: "bg-teal-700 text-white",
       text: "text-teal-900",
-      icon: "📖",
+      icon: "",
     };
   }
   if (name.includes("espagn") || name.includes("spanis")) {
@@ -81,7 +81,7 @@ function getSubjectTheme(subjectName: string) {
       badge: "bg-orange-600 text-white",
       calendarHeader: "bg-orange-600 text-white",
       text: "text-orange-900",
-      icon: "🇪🇸",
+      icon: "",
     };
   }
   if (name.includes("phys")) {
@@ -91,7 +91,7 @@ function getSubjectTheme(subjectName: string) {
       badge: "bg-cyan-700 text-white",
       calendarHeader: "bg-cyan-700 text-white",
       text: "text-cyan-900",
-      icon: "⚡",
+      icon: "",
     };
   }
   if (name.includes("eps") || name.includes("sport")) {
@@ -101,7 +101,7 @@ function getSubjectTheme(subjectName: string) {
       badge: "bg-rose-600 text-white",
       calendarHeader: "bg-rose-600 text-white",
       text: "text-rose-900",
-      icon: "🏃",
+      icon: "",
     };
   }
   return {
@@ -110,7 +110,7 @@ function getSubjectTheme(subjectName: string) {
     badge: "bg-[#002b5b] text-white",
     calendarHeader: "bg-[#002b5b] text-white",
     text: "text-slate-900",
-    icon: "📝",
+    icon: "",
   };
 }
 
@@ -176,7 +176,7 @@ export default async function StudentEvaluationsPage({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-black text-[#002b5b] font-[family-name:var(--font-fraunces)] sm:text-3xl">
-            📅 Mes Contrôles & Examens
+            Mes Contrôles & Examens
           </h1>
           <p className="text-xs text-[#5a7199] mt-1">
             Classe de {enrollment.class.name} · Calendrier personnalisé selon la langue de chaque matière
@@ -187,7 +187,7 @@ export default async function StudentEvaluationsPage({
           href={`/s/${schoolId}/student/grades`}
           className="inline-flex items-center gap-2 self-start rounded-xl border border-[#c9d7ee] bg-white px-3.5 py-2 text-xs font-bold text-[#002b5b] shadow-xs hover:bg-[#f4f8fc] transition"
         >
-          <span>📊</span>
+          <span></span>
           <span>Voir mes notes sur le bulletin &rarr;</span>
         </Link>
       </div>
@@ -223,12 +223,12 @@ export default async function StudentEvaluationsPage({
                     {nextI18n.subjectDisplayName} : {nextExam.title}
                   </h2>
                   <p className="text-xs text-[#d7e6fb] mt-0.5 flex flex-wrap items-center gap-3 font-medium">
-                    <span>📅 {nextParts.fullDate}</span>
+                    <span>{nextParts.fullDate}</span>
                     <span>
                       ⏰ {nextExam.startTime ? nextI18n.timeLabel(nextExam.startTime, nextExam.durationMin) : nextI18n.durationLabel(nextExam.durationMin)}
                     </span>
-                    {nextExam.room && <span>📍 {nextI18n.roomLabel(nextExam.room)}</span>}
-                    <span>⚖️ {nextI18n.coeffLabel} {nextExam.coefficient}</span>
+                    {nextExam.room && <span>{nextI18n.roomLabel(nextExam.room)}</span>}
+                    <span>{nextI18n.coeffLabel} {nextExam.coefficient}</span>
                   </p>
                 </div>
               </div>
@@ -247,7 +247,7 @@ export default async function StudentEvaluationsPage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-3">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-2 rounded-lg bg-[#002b5b] px-4 py-2 text-xs font-bold text-white shadow-xs">
-            <span>⏳</span>
+            <span></span>
             <span>Contrôles à venir ({displayedEvals.length})</span>
           </span>
         </div>
@@ -266,7 +266,7 @@ export default async function StudentEvaluationsPage({
       {/* Liste des Évaluations - Chaque épreuve suit sa langue dédiée */}
       {displayedEvals.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[#8fe3cf] bg-[#f4f8fc] px-6 py-12 text-center text-sm font-medium text-[#002b5b]">
-          🎉 Aucun contrôle programmé pour le moment. Tout est à jour !
+          Aucun contrôle programmé pour le moment. Tout est à jour !
         </div>
       ) : (
         <div className="space-y-3.5">
@@ -347,7 +347,7 @@ export default async function StudentEvaluationsPage({
                       </span>
                       {ev.room && (
                         <span className="inline-flex items-center gap-1">
-                          📍 <span>{i18n.roomLabel(ev.room)}</span>
+                          <span>{i18n.roomLabel(ev.room)}</span>
                         </span>
                       )}
                     </div>

@@ -80,7 +80,7 @@ export function TeacherExamForm({ schoolId, assignmentId, termId, title, maxScor
                   <option value="Devoir surveillé">Devoir surveillé</option>
                 </optgroup>
                 <optgroup label="Personnalisé">
-                  <option value="__custom__">✏️ Autre titre personnalisé...</option>
+                  <option value="__custom__">Autre titre personnalisé...</option>
                 </optgroup>
               </Select>
             </label>
@@ -139,7 +139,7 @@ export function TeacherExamForm({ schoolId, assignmentId, termId, title, maxScor
           </label>
         </fieldset>
         <p className="text-xs text-[#4b6485]">
-          💡 <strong>CC1, CC2 et CC3</strong> s&apos;affichent dans les colonnes standard du relevé. Tout contrôle supplémentaire (<strong>CC4, CC5...</strong>) s&apos;ajoute automatiquement comme une nouvelle ligne d&apos;évaluation dédiée dans le relevé de l&apos;élève.
+          <strong>CC1, CC2 et CC3</strong> s&apos;affichent dans les colonnes standard du relevé. Tout contrôle supplémentaire (<strong>CC4, CC5...</strong>) s&apos;ajoute automatiquement comme une nouvelle ligne d&apos;évaluation dédiée dans le relevé de l&apos;élève.
         </p>
       </div>
 

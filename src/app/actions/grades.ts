@@ -52,6 +52,15 @@ export async function createGradeAction(schoolId: string, formData: FormData) {
 
   if (!studentId || !subjectId || !termId || !Number.isFinite(score)) return;
 
+  const term = await prisma.term.findUnique({
+    where: { id: termId },
+    include: { academicYear: true },
+  });
+
+  if (!term || term.academicYear.status === "CLOSED" || term.academicYear.status === "ARCHIVED") {
+    throw new Error("L'année scolaire de cette période est clôturée ou archivée. Les notes sont définitivement verrouillées.");
+  }
+
   await prisma.grade.create({
     data: {
       schoolId,
@@ -85,7 +94,7 @@ export async function createGradeAction(schoolId: string, formData: FormData) {
       schoolId,
       userId: student.userId,
       type: "GRADE",
-      title: `📊 Nouvelle note : ${score}/${maxScore}`,
+      title: `Nouvelle note : ${score}/${maxScore}`,
       message: `Votre professeur a publié une note de ${score}/${maxScore} en ${subjectName}${title ? ` (${title})` : ` (${typeLabel})`}.`,
       link: `/s/${schoolId}/student/grades`,
     });
@@ -114,6 +123,13 @@ export async function createGradeAction(schoolId: string, formData: FormData) {
 
 export async function deleteGradeAction(schoolId: string, gradeId: string) {
   await requireSchoolAccess(schoolId, ["SCHOOL_ADMIN", "TEACHER"]);
+  const grade = await prisma.grade.findUnique({
+    where: { id: gradeId },
+    include: { term: { include: { academicYear: true } } },
+  });
+  if (grade?.term?.academicYear?.status === "CLOSED" || grade?.term?.academicYear?.status === "ARCHIVED") {
+    throw new Error("L'année scolaire de cette note est clôturée. Impossible de la modifier ou la supprimer.");
+  }
   await prisma.grade.delete({ where: { id: gradeId } });
   revalidatePath(`/s/${schoolId}/grades`);
 }

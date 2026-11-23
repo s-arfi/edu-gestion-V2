@@ -54,12 +54,11 @@ export function StudentAttendanceTable({
 
   return (
     <div className="space-y-6">
-      {/* ℹ️ Bandeau d'information réglementaire */}
+      {/* ℹ Bandeau d'information réglementaire */}
       <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4 text-[#002b5b] shadow-xs">
         <div className="flex items-start gap-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#002b5b] text-base text-white">
-            👨‍👩‍👧
-          </span>
+            </span>
           <div className="space-y-1 text-xs">
             <h3 className="font-bold text-[#002b5b] text-sm">
               Justification des absences : Réservée aux parents
@@ -155,7 +154,7 @@ export function StudentAttendanceTable({
       {/* Liste des absences */}
       {filteredAbsences.length === 0 ? (
         <Card className="p-8 text-center">
-          <p className="text-3xl mb-2">🎉</p>
+          <p className="text-3xl mb-2"></p>
           <h3 className="font-bold text-[#002b5b]">Aucune absence dans cette catégorie</h3>
           <p className="text-xs text-[#5a7199] mt-1">
             {filter === "UNJUSTIFIED"
@@ -193,15 +192,15 @@ export function StudentAttendanceTable({
                     <div>
                       {isApproved ? (
                         <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 border border-emerald-200">
-                          ✓ Justifiée
+                           Justifiée
                         </span>
                       ) : isPendingVal ? (
                         <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 border border-amber-200">
-                          ⏳ En cours
+                          En cours
                         </span>
                       ) : isRejected ? (
                         <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 border border-rose-200">
-                          ✕ Refusée
+                           Refusée
                         </span>
                       ) : (
                         <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 border border-rose-200">
@@ -214,20 +213,20 @@ export function StudentAttendanceTable({
                   <div className="text-xs">
                     {isApproved ? (
                       <p className="font-semibold text-emerald-700 bg-emerald-50/60 rounded-lg px-3 py-2 border border-emerald-200">
-                        ✓ {item.reason || "Justifiée par les parents"}
+                         {item.reason || "Justifiée par les parents"}
                       </p>
                     ) : isPendingVal ? (
                       <p className="font-semibold text-amber-800 bg-amber-50/60 rounded-lg px-3 py-2 border border-amber-200">
-                        ⏳ Justificatif transmis par vos parents. En cours de vérification par l&apos;administration.
+                        Justificatif transmis par vos parents. En cours de vérification par l&apos;administration.
                       </p>
                     ) : isRejected ? (
                       <p className="font-semibold text-rose-700 bg-rose-50/60 rounded-lg px-3 py-2 border border-rose-200">
-                        ✕ Refusé : {item.rejectionReason || "Pièce non recevable"}
+                         Refusé : {item.rejectionReason || "Pièce non recevable"}
                       </p>
                     ) : (
                       <div className="rounded-lg bg-rose-50/60 p-3 text-rose-700 border border-rose-200">
                         <p className="font-bold flex items-center gap-1.5">
-                          <span>⚠️</span>
+                          <span></span>
                           <span>À faire justifier par vos parents</span>
                         </p>
                         <p className="text-[11px] mt-0.5 text-rose-600">
@@ -244,7 +243,7 @@ export function StudentAttendanceTable({
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 text-[11px] font-bold text-[#264c93] hover:underline"
                         >
-                          <span>🔒 Consulter le document déposé</span>
+                          <span>Consulter le document déposé</span>
                         </a>
                       </div>
                     )}
@@ -294,15 +293,15 @@ export function StudentAttendanceTable({
                         <Td>
                           {isApproved ? (
                             <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
-                              ✓ Justifiée
+                               Justifiée
                             </span>
                           ) : isPendingVal ? (
                             <span className="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 border border-amber-200">
-                              ⏳ En attente
+                              En attente
                             </span>
                           ) : isRejected ? (
                             <span className="inline-block rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 border border-rose-200">
-                              ✕ Refusée
+                               Refusée
                             </span>
                           ) : (
                             <span className="inline-block rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 border border-rose-200">
@@ -314,19 +313,19 @@ export function StudentAttendanceTable({
                         <Td>
                           {isApproved ? (
                             <div className="text-xs font-semibold text-emerald-700">
-                              ✓ {item.reason || "Justifiée par les parents"}
+                               {item.reason || "Justifiée par les parents"}
                             </div>
                           ) : isPendingVal ? (
                             <div className="text-xs font-medium text-amber-800">
-                              ⏳ Justificatif transmis par vos parents (en cours de vérification)
+                              Justificatif transmis par vos parents (en cours de vérification)
                             </div>
                           ) : isRejected ? (
                             <div className="text-xs font-semibold text-rose-700">
-                              ✕ Refusé : {item.rejectionReason || "Pièce non recevable"}
+                               Refusé : {item.rejectionReason || "Pièce non recevable"}
                             </div>
                           ) : (
                             <div className="text-xs text-rose-600 font-medium">
-                              ⚠️ À faire justifier par vos parents via leur espace Parent
+                              À faire justifier par vos parents via leur espace Parent
                             </div>
                           )}
                         </Td>
@@ -339,7 +338,7 @@ export function StudentAttendanceTable({
                               rel="noreferrer"
                               className="inline-flex items-center gap-1 text-xs font-bold text-[#264c93] hover:underline"
                             >
-                              <span>🔒 Voir la pièce</span>
+                              <span>Voir la pièce</span>
                             </a>
                           ) : (
                             <span className="text-xs text-[#a0aec0] italic">

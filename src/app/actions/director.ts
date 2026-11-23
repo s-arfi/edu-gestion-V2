@@ -126,6 +126,57 @@ export async function bulkSignClassBulletinsAction(
   return { success: true, count: result.count };
 }
 
+// 2b. Signature électronique groupée par sélection d'identifiants (tout cocher ou sélection multiple)
+export async function bulkSignSelectedReportCardsAction(
+  schoolId: string,
+  reportCardIds: string[]
+) {
+  const { user, role } = await requireSchoolAccess(schoolId, [
+    "DIRECTOR",
+    "SCHOOL_ADMIN",
+  ]);
+
+  if (!reportCardIds.length) {
+    return { success: false, error: "Aucun bulletin sélectionné." };
+  }
+
+  const now = new Date();
+  const signatureText = `Direction Générale - Visa électronique par ${user.firstName} ${user.lastName} le ${now.toLocaleDateString("fr-FR")}`;
+
+  const result = await prisma.reportCard.updateMany({
+    where: {
+      schoolId,
+      id: { in: reportCardIds },
+      signedByDirector: false,
+    },
+    data: {
+      signedByDirector: true,
+      signedAt: now,
+      directorSignature: signatureText,
+      published: true,
+      publishedAt: now,
+    },
+  });
+
+  await logAuditEvent({
+    schoolId,
+    userId: user.id,
+    userName: `${user.firstName} ${user.lastName}`,
+    userRole: role,
+    action: "BULK_SIGN_SELECTED_REPORT_CARDS",
+    resourceType: "REPORT_CARD",
+    resourceId: "MULTIPLE",
+    details: `Signature groupée de ${result.count} bulletin(s) sélectionné(s).`,
+  });
+
+  revalidatePath(`/s/${schoolId}/director/bulletins`);
+  revalidatePath(`/s/${schoolId}/bulletins`);
+  revalidatePath(`/s/${schoolId}/parent/bulletins`);
+  revalidatePath(`/s/${schoolId}/student/bulletins`);
+
+  return { success: true, count: result.count };
+}
+
 // 3. Soumission d'une demande de remise / bourse exceptionnelle (par comptable ou admin)
 export async function createDiscountRequestAction(
   schoolId: string,

@@ -5,6 +5,7 @@ import { Button, Card, Table, Td, Th, Badge } from "@/components/ui";
 import {
   signReportCardAction,
   bulkSignClassBulletinsAction,
+  bulkSignSelectedReportCardsAction,
 } from "@/app/actions/director";
 import { formatDate } from "@/lib/utils";
 
@@ -57,6 +58,7 @@ export function DirectorBulletinsClient({
   const [signingId, setSigningId] = useState<string | null>(null);
   const [bulkLoading, setBulkLoading] = useState<boolean>(false);
   const [signatureModalCard, setSignatureModalCard] = useState<BulletinItem | null>(null);
+  const [selectedCardIds, setSelectedCardIds] = useState<string[]>([]);
 
   const filtered = bulletins.filter((b) => {
     const matchClass =
@@ -66,6 +68,68 @@ export function DirectorBulletinsClient({
   });
 
   const unsignedInSelection = filtered.filter((b) => !b.signedByDirector);
+
+  const handleToggleSelectAll = () => {
+    const unsignedIds = unsignedInSelection.map((b) => b.id);
+    if (selectedCardIds.length === unsignedIds.length && unsignedIds.length > 0) {
+      setSelectedCardIds([]);
+    } else {
+      setSelectedCardIds(unsignedIds);
+    }
+  };
+
+  const handleToggleSelectOne = (id: string) => {
+    setSelectedCardIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleBulkSignSelected = async () => {
+    const idsToSign =
+      selectedCardIds.length > 0
+        ? selectedCardIds
+        : unsignedInSelection.map((b) => b.id);
+
+    if (idsToSign.length === 0) {
+      alert("Aucun bulletin non visé à signer.");
+      return;
+    }
+
+    if (
+      !confirm(
+        `Voulez-vous apposer votre visa électronique officiel sur les ${idsToSign.length} bulletins sélectionnés et les publier aux familles ?`
+      )
+    ) {
+      return;
+    }
+
+    setBulkLoading(true);
+    try {
+      const res = await bulkSignSelectedReportCardsAction(schoolId, idsToSign);
+      if (res.success) {
+        setBulletins((prev) =>
+          prev.map((b) =>
+            idsToSign.includes(b.id)
+              ? {
+                  ...b,
+                  signedByDirector: true,
+                  signedAt: new Date().toISOString(),
+                  directorSignature: `Direction Générale - Visa électronique par ${directorName}`,
+                  published: true,
+                }
+              : b
+          )
+        );
+        setSelectedCardIds([]);
+      } else {
+        alert(res.error || "Erreur lors de la signature groupée.");
+      }
+    } catch (err: any) {
+      alert(err.message || "Erreur inattendue.");
+    } finally {
+      setBulkLoading(false);
+    }
+  };
 
   const handleSignSingle = async (cardId: string) => {
     setSigningId(cardId);
@@ -183,21 +247,34 @@ export function DirectorBulletinsClient({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {selectedClassId && unsignedInSelection.length > 0 && (
-              <Button
-                variant="primary"
-                disabled={bulkLoading}
-                onClick={handleBulkSignClass}
-                className="text-xs py-2 px-3.5 shadow-sm inline-flex items-center gap-1.5"
-              >
-                <span>✍️</span>
-                <span>
-                  {bulkLoading
-                    ? "Signature en cours..."
-                    : `Viser & Publier la Classe (${unsignedInSelection.length})`}
-                </span>
-              </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            {unsignedInSelection.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleToggleSelectAll}
+                  className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition"
+                >
+                  {selectedCardIds.length === unsignedInSelection.length && unsignedInSelection.length > 0
+                    ? "Tout décocher"
+                    : `Tout cocher (${unsignedInSelection.length})`}
+                </button>
+
+                <Button
+                  variant="primary"
+                  disabled={bulkLoading || (selectedCardIds.length === 0 && unsignedInSelection.length === 0)}
+                  onClick={handleBulkSignSelected}
+                  className="text-xs py-2 px-3.5 shadow-sm inline-flex items-center gap-1.5"
+                >
+                  <span>
+                    {bulkLoading
+                      ? "Signature en cours..."
+                      : selectedCardIds.length > 0
+                      ? `Signer la sélection (${selectedCardIds.length})`
+                      : `Tout cocher et signer (${unsignedInSelection.length})`}
+                  </span>
+                </Button>
+              </>
             )}
 
             <div className="text-right pl-3 border-l border-slate-200">
@@ -230,81 +307,105 @@ export function DirectorBulletinsClient({
             Aucun bulletin trouvé pour cette sélection.
           </div>
         ) : (
-          <Table>
-            <thead>
-              <tr>
-                <Th>Élève</Th>
-                <Th>Classe</Th>
-                <Th>Période</Th>
-                <Th>Moyenne Générale</Th>
-                <Th>État Visa Direction</Th>
-                <Th>Certification Électronique</Th>
-                <Th><div className="text-right">Action</div></Th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((b) => {
-                const isSigned = b.signedByDirector;
-                const isSigning = signingId === b.id;
+          <div className="max-h-[520px] overflow-y-auto overflow-x-auto divide-y divide-slate-100">
+            <Table>
+              <thead>
+                <tr>
+                  <Th className="w-10 text-center">
+                    <input
+                      type="checkbox"
+                      aria-label="Tout cocher"
+                      title="Tout cocher les bulletins non visés"
+                      disabled={unsignedInSelection.length === 0}
+                      checked={
+                        selectedCardIds.length === unsignedInSelection.length &&
+                        unsignedInSelection.length > 0
+                      }
+                      onChange={handleToggleSelectAll}
+                      className="rounded border-slate-300 text-[#002b5b] focus:ring-[#002b5b] cursor-pointer"
+                    />
+                  </Th>
+                  <Th>Élève</Th>
+                  <Th>Classe</Th>
+                  <Th>Période</Th>
+                  <Th>Moyenne Générale</Th>
+                  <Th>État Visa Direction</Th>
+                  <Th>Certification Électronique</Th>
+                  <Th><div className="text-right">Action</div></Th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((b) => {
+                  const isSigned = b.signedByDirector;
+                  const isSigning = signingId === b.id;
+                  const isChecked = selectedCardIds.includes(b.id);
 
-                return (
-                  <tr key={b.id} className="hover:bg-slate-50/60 transition">
-                    <Td>
-                      <div className="font-bold text-xs text-slate-900">
-                        {b.studentName}
-                      </div>
-                      <div className="text-[11px] font-mono text-slate-400">
-                        {b.studentMatricule}
-                      </div>
-                    </Td>
-                    <Td className="text-xs text-slate-600 font-semibold">
-                      {b.className}
-                    </Td>
-                    <Td className="text-xs text-slate-500">{b.termName}</Td>
-                    <Td className="font-black text-xs text-slate-900">
-                      {b.average !== null ? `${b.average.toFixed(2)} / 20` : "En attente"}
-                    </Td>
-                    <Td>
-                      {isSigned ? (
-                        <Badge tone="success">Visé & Publié</Badge>
-                      ) : (
-                        <Badge tone="warning">En attente de visa</Badge>
-                      )}
-                    </Td>
-                    <Td className="text-xs text-slate-600 max-w-xs truncate">
-                      {isSigned ? (
-                        <div className="flex items-center gap-1.5 text-emerald-700 font-mono text-[11px]">
-                          <span>🛡️</span>
-                          <span title={b.directorSignature || ""}>
-                            {b.directorSignature || "Certifié par la Direction"}
-                          </span>
+                  return (
+                    <tr key={b.id} className="hover:bg-slate-50/60 transition">
+                      <Td className="text-center">
+                        <input
+                          type="checkbox"
+                          disabled={isSigned}
+                          checked={isChecked}
+                          onChange={() => handleToggleSelectOne(b.id)}
+                          className="rounded border-slate-300 text-[#002b5b] focus:ring-[#002b5b] cursor-pointer disabled:opacity-30"
+                        />
+                      </Td>
+                      <Td>
+                        <div className="font-bold text-xs text-slate-900">
+                          {b.studentName}
                         </div>
-                      ) : (
-                        <span className="text-slate-400 italic">Non certifié</span>
-                      )}
-                    </Td>
-                    <Td className="text-right">
-                      {isSigned ? (
-                        <span className="text-xs font-bold text-emerald-700">
-                          ✓ Signé
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={isSigning}
-                          onClick={() => setSignatureModalCard(b)}
-                          className="px-2.5 py-1 text-xs font-bold rounded-lg bg-sky-50 text-[#002b5b] border border-sky-200 hover:bg-sky-100 transition inline-flex items-center gap-1"
-                        >
-                          <span>✍️</span>
-                          <span>{isSigning ? "Signature..." : "Viser & Signer"}</span>
-                        </button>
-                      )}
-                    </Td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
+                        <div className="text-[11px] font-mono text-slate-400">
+                          {b.studentMatricule}
+                        </div>
+                      </Td>
+                      <Td className="text-xs text-slate-600 font-semibold">
+                        {b.className}
+                      </Td>
+                      <Td className="text-xs text-slate-500">{b.termName}</Td>
+                      <Td className="font-black text-xs text-slate-900">
+                        {b.average !== null ? `${b.average.toFixed(2)} / 20` : "En attente"}
+                      </Td>
+                      <Td>
+                        {isSigned ? (
+                          <Badge tone="success">Visé & Publié</Badge>
+                        ) : (
+                          <Badge tone="warning">En attente de visa</Badge>
+                        )}
+                      </Td>
+                      <Td className="text-xs text-slate-600 max-w-xs truncate">
+                        {isSigned ? (
+                          <div className="text-emerald-700 font-mono text-[11px]">
+                            <span title={b.directorSignature || ""}>
+                              {b.directorSignature || "Certifié par la Direction"}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-400 italic">Non certifié</span>
+                        )}
+                      </Td>
+                      <Td className="text-right">
+                        {isSigned ? (
+                          <span className="text-xs font-bold text-emerald-700">
+                            Signé
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={isSigning}
+                            onClick={() => setSignatureModalCard(b)}
+                            className="px-2.5 py-1 text-xs font-bold rounded-lg bg-sky-50 text-[#002b5b] border border-sky-200 hover:bg-sky-100 transition inline-flex items-center"
+                          >
+                            <span>{isSigning ? "Signature..." : "Viser & Signer"}</span>
+                          </button>
+                        )}
+                      </Td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </Table>
+          </div>
         )}
       </Card>
 
@@ -313,7 +414,6 @@ export function DirectorBulletinsClient({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-2 text-[#002b5b]">
-              <span className="text-xl">✍️</span>
               <h3 className="font-bold text-base">
                 Visa Électronique Officiel du Directeur
               </h3>

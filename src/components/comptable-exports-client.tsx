@@ -79,8 +79,8 @@ export function ComptableExportsClient({ schoolId, payments, expenses }: Props) 
       {/* 1. Journal des encaissements */}
       <Card className="p-6 flex flex-col justify-between">
         <div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-xl mb-4">
-            📥
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-xs uppercase mb-4">
+            ENC
           </div>
           <h3 className="font-bold text-[#002b5b] text-base mb-1">
             Journal des Encaissements
@@ -97,8 +97,8 @@ export function ComptableExportsClient({ schoolId, payments, expenses }: Props) 
       {/* 2. Journal des charges */}
       <Card className="p-6 flex flex-col justify-between">
         <div>
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-xl mb-4">
-            📤
+          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center font-bold text-xs uppercase mb-4">
+            EXP
           </div>
           <h3 className="font-bold text-[#002b5b] text-base mb-1">
             Journal des Dépenses & Charges
@@ -115,8 +115,8 @@ export function ComptableExportsClient({ schoolId, payments, expenses }: Props) 
       {/* 3. Grand Livre Trésorerie */}
       <Card className="p-6 flex flex-col justify-between">
         <div>
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#002b5b] flex items-center justify-center text-xl mb-4">
-            📚
+          <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#002b5b] flex items-center justify-center font-bold text-xs uppercase mb-4">
+            GL
           </div>
           <h3 className="font-bold text-[#002b5b] text-base mb-1">
             Grand Livre Consolidé

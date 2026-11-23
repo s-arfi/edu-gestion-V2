@@ -144,7 +144,7 @@ export default async function AuditPage({
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
-          📋 Journal d'Audit Temps Réel ({totalLogs})
+          Journal d'Audit Temps Réel ({totalLogs})
         </a>
         <a
           href={`${basePath}?tab=matrix`}
@@ -154,7 +154,7 @@ export default async function AuditPage({
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
-          🛡️ Matrice Granulaire des Permissions
+          Matrice Granulaire des Permissions
         </a>
       </div>
 

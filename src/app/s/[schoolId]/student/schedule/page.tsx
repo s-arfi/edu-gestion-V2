@@ -199,8 +199,7 @@ export default async function StudentSchedulePage({
       <div className="flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-[#002b5b] to-[#1a4a82] p-5 text-white shadow-md sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#8fe3cf] text-xl font-bold text-[#002b5b] shadow-xs">
-            📅
-          </div>
+            </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#8fe3cf]">
               {toISODate(monday) <= todayStr && todayStr <= toISODate(lastDay)
@@ -248,8 +247,7 @@ export default async function StudentSchedulePage({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="flex items-center gap-3 py-3 border-l-4 border-l-[#002b5b]">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#e5f8f3] text-lg font-bold text-[#002b5b]">
-            🏫
-          </div>
+            </div>
           <div>
             <p className="text-xs text-[#4b6485]">Classe</p>
             <p className="text-sm font-bold text-[#002b5b]">{enrollment.class.name}</p>
@@ -258,8 +256,7 @@ export default async function StudentSchedulePage({
 
         <Card className="flex items-center gap-3 py-3 border-l-4 border-l-[#8fe3cf]">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#eaf2fb] text-lg font-bold text-[#002b5b]">
-            📚
-          </div>
+            </div>
           <div>
             <p className="text-xs text-[#4b6485]">Volume hebdomadaire</p>
             <p className="text-sm font-bold text-[#002b5b]">{entries.length} heures de cours / semaine</p>
@@ -268,7 +265,7 @@ export default async function StudentSchedulePage({
 
         <Card className="flex items-center gap-3 py-3 border-l-4 border-l-[#002b5b]">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fef3c7] text-lg font-bold text-[#002b5b]">
-            🗓️
+            
           </div>
           <div>
             <p className="text-xs text-[#4b6485]">Année scolaire</p>

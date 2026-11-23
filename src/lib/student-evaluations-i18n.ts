@@ -60,8 +60,8 @@ export function getEvaluationI18n(subjectName: string): EvaluationI18n {
       durationLabel: (min) => `Duration: ${min} mins`,
       timeLabel: (time, min) => `${time} (${min} mins)`,
       roomLabel: (room) => `Room: ${room.replace(/salle\s*/i, "").replace(/room\s*/i, "")}`,
-      toReviseHeader: "📖 Topics to revise:",
-      instructionsHeader: "🎒 Instructions & materials:",
+      toReviseHeader: "Topics to revise:",
+      instructionsHeader: "Instructions & materials:",
       getCountdown: (diffDays) => {
         if (diffDays <= 0) {
           return { label: "Today!", color: "bg-red-500 text-white font-black animate-pulse" };
@@ -108,8 +108,8 @@ export function getEvaluationI18n(subjectName: string): EvaluationI18n {
       durationLabel: (min) => `المدة : ${min} دقيقة`,
       timeLabel: (time, min) => `${time} (${min} دقيقة)`,
       roomLabel: (room) => `القاعة : ${room.replace(/salle\s*/i, "").replace(/القاعة\s*/i, "")}`,
-      toReviseHeader: "📖 الدروس المقررة للمراجعة :",
-      instructionsHeader: "🎒 تعليمات وتوجيهات هامة :",
+      toReviseHeader: "الدروس المقررة للمراجعة :",
+      instructionsHeader: "تعليمات وتوجيهات هامة :",
       getCountdown: (diffDays) => {
         if (diffDays <= 0) {
           return { label: "اليوم !", color: "bg-red-500 text-white font-black animate-pulse" };
@@ -156,8 +156,8 @@ export function getEvaluationI18n(subjectName: string): EvaluationI18n {
       durationLabel: (min) => `Duración: ${min} mins`,
       timeLabel: (time, min) => `${time} (${min} mins)`,
       roomLabel: (room) => `Sala: ${room.replace(/salle\s*/i, "").replace(/sala\s*/i, "")}`,
-      toReviseHeader: "📖 Temas para repasar:",
-      instructionsHeader: "🎒 Material obligatorio y normas:",
+      toReviseHeader: "Temas para repasar:",
+      instructionsHeader: "Material obligatorio y normas:",
       getCountdown: (diffDays) => {
         if (diffDays <= 0) {
           return { label: "¡Hoy!", color: "bg-red-500 text-white font-black animate-pulse" };
@@ -204,8 +204,8 @@ export function getEvaluationI18n(subjectName: string): EvaluationI18n {
     durationLabel: (min) => `Durée : ${min} minutes`,
     timeLabel: (time, min) => `${time} (${min} min)`,
     roomLabel: (room) => `Salle : ${room}`,
-    toReviseHeader: "📖 À réviser :",
-    instructionsHeader: "🎒 À ne pas oublier :",
+    toReviseHeader: "À réviser :",
+    instructionsHeader: "À ne pas oublier :",
     getCountdown: (diffDays) => {
       if (diffDays <= 0) {
         return { label: "Aujourd'hui !", color: "bg-red-500 text-white font-black animate-pulse" };

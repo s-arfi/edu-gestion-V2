@@ -9,7 +9,6 @@ import {
   Th,
 } from "@/components/ui";
 import { Breadcrumbs, schoolTrail } from "@/components/breadcrumbs";
-import { formatMoney, fullName } from "@/lib/utils";
 
 export default async function DirectorDashboardPage({
   params,
@@ -21,16 +20,17 @@ export default async function DirectorDashboardPage({
 
   const [
     studentsCount,
+    teachersCount,
     classes,
     reportCards,
     attendances,
-    fees,
-    pendingDiscounts,
     unsignedBulletinsCount,
     currentYear,
   ] = await Promise.all([
     // 1. Effectifs actifs
     prisma.student.count({ where: { schoolId, active: true } }),
+    // Professeurs actifs
+    prisma.teacher.count({ where: { schoolId, active: true } }),
     // Classes
     prisma.class.findMany({
       where: { schoolId },
@@ -47,18 +47,6 @@ export default async function DirectorDashboardPage({
     prisma.attendance.findMany({
       where: { schoolId },
       select: { status: true },
-    }),
-    // 4. Recouvrement financier
-    prisma.studentFee.findMany({
-      where: { schoolId },
-      include: {
-        payments: { where: { status: "VALIDATED" } },
-      },
-    }),
-    // Alertes bourses en attente
-    prisma.discountRequest.findMany({
-      where: { schoolId, status: "PENDING" },
-      include: { student: true },
     }),
     // Alertes bulletins non signés
     prisma.reportCard.count({
@@ -103,16 +91,6 @@ export default async function DirectorDashboardPage({
       ? Math.round((presentCount / totalAttendances) * 100)
       : 96;
 
-  // KPI 4: Taux de recouvrement financier
-  const totalFacture = fees.reduce((sum, f) => sum + f.amount, 0);
-  const totalEncaisse = fees.reduce(
-    (sum, f) => sum + f.payments.reduce((pSum, p) => pSum + p.amount, 0),
-    0
-  );
-  const recoveryRate =
-    totalFacture > 0 ? Math.round((totalEncaisse / totalFacture) * 100) : 0;
-  const totalReste = Math.max(0, totalFacture - totalEncaisse);
-
   return (
     <div>
       <Breadcrumbs
@@ -130,12 +108,12 @@ export default async function DirectorDashboardPage({
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start sm:items-center gap-4">
             <span className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-xl bg-[#8fe3cf] text-2xl sm:text-3xl font-black text-[#002b5b] shadow-md border border-white/20">
-              🎓
+              {school.name ? school.name.charAt(0).toUpperCase() : "D"}
             </span>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#8fe3cf] border border-white/10">
-                  🎓 Direction Générale · Vue 360°
+                  Direction Générale
                 </span>
                 {currentYear && (
                   <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-slate-200 border border-white/10">
@@ -144,10 +122,10 @@ export default async function DirectorDashboardPage({
                 )}
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                Bonjour, {user.firstName || "Directeur"} 👋
+                Bonjour, {user.firstName || "Directeur"}
               </h1>
               <p className="text-sm font-medium text-[#d7e6fb]">
-                {school.name} · Tableau de bord exécutif & Décisions institutionnelles
+                {school.name} · Tableau de bord & Décisions institutionnelles
               </p>
             </div>
           </div>
@@ -157,19 +135,13 @@ export default async function DirectorDashboardPage({
               href={`/s/${schoolId}/director/bulletins`}
               className="px-3.5 py-2 text-xs font-bold rounded-lg bg-[#8fe3cf] text-[#002b5b] hover:bg-[#7ed1be] transition shadow-xs"
             >
-              ✍️ Signer les Bulletins ({unsignedBulletinsCount})
+              Signer les Bulletins ({unsignedBulletinsCount})
             </Link>
             <Link
               href={`/s/${schoolId}/director/pedagogy`}
               className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white/10 text-white border border-white/20 hover:bg-white/20 transition"
             >
-              📊 Pilotage pédagogique
-            </Link>
-            <Link
-              href={`/s/${schoolId}/director/finance`}
-              className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white/10 text-white border border-white/20 hover:bg-white/20 transition"
-            >
-              ⚖️ Arbitrer les bourses
+              Pilotage pédagogique
             </Link>
           </div>
         </div>
@@ -214,32 +186,31 @@ export default async function DirectorDashboardPage({
           </div>
         </div>
 
-        {/* KPI 4: Recouvrement Financier */}
-        <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 shadow-xs">
-          <div className="text-xs font-medium text-amber-800">
-            Taux de Recouvrement
+        {/* KPI 4: Corps Enseignant */}
+        <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 shadow-xs">
+          <div className="text-xs font-medium text-indigo-800">
+            Corps Enseignant
           </div>
-          <div className="mt-1 text-2xl font-black text-amber-900">
-            {recoveryRate}%
+          <div className="mt-1 text-2xl font-black text-indigo-900">
+            {teachersCount}
           </div>
-          <div className="mt-1 text-[11px] text-amber-700 font-semibold">
-            Encaissé : {formatMoney(totalEncaisse)}
+          <div className="mt-1 text-[11px] text-indigo-700 font-semibold">
+            Professeurs en poste
           </div>
         </div>
       </div>
 
       {/* ALERTES CRITIQUES DE LA DIRECTION */}
-      <div className="mb-8 rounded-xl border border-amber-300 bg-amber-50/60 p-5">
+      <div className="mb-8 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-xl">🚨</span>
           <h3 className="font-bold text-[#002b5b] text-sm uppercase tracking-wide">
-            Alertes Critiques & Décisions en Attente
+            Alertes Pédagogiques & Décisions en Attente
           </h3>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
           {/* Alerte 1: Bulletins en attente de visa */}
-          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+          <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
             <div>
               <div className="text-xs font-bold text-[#002b5b]">
                 Bulletins scolaires
@@ -250,45 +221,45 @@ export default async function DirectorDashboardPage({
             </div>
             <Link
               href={`/s/${schoolId}/director/bulletins`}
-              className="px-2.5 py-1 text-xs font-bold rounded bg-sky-50 text-[#002b5b] hover:bg-sky-100 transition"
+              className="px-2.5 py-1 text-xs font-bold rounded bg-white border border-slate-200 text-[#002b5b] hover:bg-slate-100 transition shadow-2xs"
             >
               Viser →
             </Link>
           </div>
 
-          {/* Alerte 2: Bourses et remises à valider */}
-          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+          {/* Alerte 2: Avancement des programmes */}
+          <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
             <div>
               <div className="text-xs font-bold text-[#002b5b]">
-                Demandes de bourses
+                Avancement des cours
               </div>
               <div className="text-[11px] text-slate-500">
-                {pendingDiscounts.length} demande(s) en attente d'arbitrage
+                Supervision du syllabus et séances
               </div>
             </div>
             <Link
-              href={`/s/${schoolId}/director/finance`}
-              className="px-2.5 py-1 text-xs font-bold rounded bg-amber-50 text-amber-900 hover:bg-amber-100 transition"
+              href={`/s/${schoolId}/director/curriculum`}
+              className="px-2.5 py-1 text-xs font-bold rounded bg-white border border-slate-200 text-[#002b5b] hover:bg-slate-100 transition shadow-2xs"
             >
-              Arbitrer →
+              Suivre →
             </Link>
           </div>
 
-          {/* Alerte 3: Impayés majeurs */}
-          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+          {/* Alerte 3: Volume horaire RH */}
+          <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
             <div>
               <div className="text-xs font-bold text-[#002b5b]">
-                Reste à recouvrer
+                Charge horaire RH
               </div>
-              <div className="text-[11px] text-rose-600 font-bold">
-                {formatMoney(totalReste)} en attente
+              <div className="text-[11px] text-slate-500">
+                {teachersCount} enseignants affectés
               </div>
             </div>
             <Link
-              href={`/s/${schoolId}/director/finance`}
-              className="px-2.5 py-1 text-xs font-bold rounded bg-rose-50 text-rose-700 hover:bg-rose-100 transition"
+              href={`/s/${schoolId}/director/teachers`}
+              className="px-2.5 py-1 text-xs font-bold rounded bg-white border border-slate-200 text-[#002b5b] hover:bg-slate-100 transition shadow-2xs"
             >
-              Détails →
+              Consulter →
             </Link>
           </div>
         </div>
@@ -300,7 +271,6 @@ export default async function DirectorDashboardPage({
           href={`/s/${schoolId}/director/pedagogy`}
           className="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#002b5b] transition shadow-xs group"
         >
-          <div className="text-2xl mb-2">📊</div>
           <h4 className="font-bold text-xs text-[#002b5b] group-hover:text-sky-700">
             Comparatif des Moyennes
           </h4>
@@ -313,7 +283,6 @@ export default async function DirectorDashboardPage({
           href={`/s/${schoolId}/director/bulletins`}
           className="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#002b5b] transition shadow-xs group"
         >
-          <div className="text-2xl mb-2">✍️</div>
           <h4 className="font-bold text-xs text-[#002b5b] group-hover:text-sky-700">
             Signature Électronique
           </h4>
@@ -326,7 +295,6 @@ export default async function DirectorDashboardPage({
           href={`/s/${schoolId}/director/curriculum`}
           className="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#002b5b] transition shadow-xs group"
         >
-          <div className="text-2xl mb-2">📚</div>
           <h4 className="font-bold text-xs text-[#002b5b] group-hover:text-sky-700">
             Avancement des Programmes
           </h4>
@@ -339,7 +307,6 @@ export default async function DirectorDashboardPage({
           href={`/s/${schoolId}/director/teachers`}
           className="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#002b5b] transition shadow-xs group"
         >
-          <div className="text-2xl mb-2">👥</div>
           <h4 className="font-bold text-xs text-[#002b5b] group-hover:text-sky-700">
             Volume Horaire RH
           </h4>

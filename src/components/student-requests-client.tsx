@@ -18,16 +18,16 @@ export interface RequestItem {
 }
 
 const REQUEST_TYPES = [
-  { value: "ATTESTATION_SCOLARITE", label: "📜 Certificat de scolarité officiel" },
-  { value: "ATTESTATION_PRESENCE", label: "📋 Attestation d'assiduité / présence scolaire" },
-  { value: "CARNET_CORRESPONDANCE", label: "🪪 Duplicata de carnet de correspondance / carte scolaire" },
-  { value: "CONVENTION_STAGE", label: "🏢 Convention de stage d'observation (Collège / Lycée)" },
-  { value: "DISPENSE_EPS", label: "🏥 Demande de dispense d'EPS (médicale)" },
-  { value: "CHANGEMENT_REGIME", label: "🍽️ Changement de régime (Cantine / Demi-pension / Externe)" },
-  { value: "SORTIE_EXCEPTIONNELLE", label: "🚪 Autorisation de sortie exceptionnelle" },
-  { value: "AMENAGEMENT_HORAIRES", label: "⏱️ Aménagement d'emploi du temps (PAI / PAP / PPRE)" },
-  { value: "CERTIFICAT_RADIATION", label: "📜 Certificat de radiation (Exeat - Changement d'école)" },
-  { value: "AUTRE", label: "✉️ Autre demande à la Vie Scolaire" },
+  { value: "ATTESTATION_SCOLARITE", label: "Certificat de scolarité officiel" },
+  { value: "ATTESTATION_PRESENCE", label: "Attestation d'assiduité / présence scolaire" },
+  { value: "CARNET_CORRESPONDANCE", label: "Duplicata de carnet de correspondance / carte scolaire" },
+  { value: "CONVENTION_STAGE", label: "Convention de stage d'observation (Collège / Lycée)" },
+  { value: "DISPENSE_EPS", label: "Demande de dispense d'EPS (médicale)" },
+  { value: "CHANGEMENT_REGIME", label: "Changement de régime (Demi-pension / Externe)" },
+  { value: "SORTIE_EXCEPTIONNELLE", label: "Autorisation de sortie exceptionnelle" },
+  { value: "AMENAGEMENT_HORAIRES", label: "Aménagement d'emploi du temps (PAI / PAP / PPRE)" },
+  { value: "CERTIFICAT_RADIATION", label: "Certificat de radiation (Exeat - Changement d'école)" },
+  { value: "AUTRE", label: "Autre demande à la Vie Scolaire" },
 ];
 
 export function StudentRequestsClient({
@@ -130,8 +130,8 @@ export function StudentRequestsClient({
       {/* Bannière de notification */}
       {notification && (
         <div className="flex items-center justify-between rounded-2xl border border-[#8fe3cf] bg-[#d7f6ee] p-4 text-xs font-bold text-[#002b5b] shadow-sm animate-in fade-in">
-          <span>🎉 {notification}</span>
-          <button type="button" onClick={() => setNotification(null)}>✕</button>
+          <span>{notification}</span>
+          <button type="button" onClick={() => setNotification(null)}></button>
         </div>
       )}
 
@@ -151,18 +151,18 @@ export function StudentRequestsClient({
           onClick={() => setIsModalOpen(true)}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#002b5b] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#001e42] transition active:scale-95"
         >
-          <span>➕</span>
+          <span></span>
           <span>Nouvelle Demande Scolaire</span>
         </button>
       </div>
 
       {requests.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#8fe3cf] bg-[#f4f8fc] px-6 py-12 text-center text-sm font-medium text-[#002b5b]">
-          📝 Aucune demande en cours. Cliquez sur « Nouvelle Demande Scolaire » pour formuler une requête à la Vie Scolaire.
+          Aucune demande en cours. Cliquez sur « Nouvelle Demande Scolaire » pour formuler une requête à la Vie Scolaire.
         </div>
       ) : (
         <>
-          {/* 📱 Mobile Card View (< md) */}
+          {/* Mobile Card View (< md) */}
           <div className="block md:hidden space-y-3">
             {requests.map((req) => (
               <div
@@ -201,7 +201,7 @@ export function StudentRequestsClient({
             ))}
           </div>
 
-          {/* 🖥️ Desktop Table View (>= md) */}
+          {/*  Desktop Table View (>= md) */}
           <div className="hidden md:block">
             <Table>
               <thead>
@@ -251,7 +251,7 @@ export function StudentRequestsClient({
             <div className="flex items-start justify-between">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#e4ecf8] px-2.5 py-1 text-xs font-bold text-[#002b5b]">
-                  🏫 Vie Scolaire & Direction
+                  Vie Scolaire & Direction
                 </span>
                 <h3 className="mt-2 text-xl font-bold text-[#0c2340]">
                   Nouvelle Demande Scolaire
@@ -268,13 +268,13 @@ export function StudentRequestsClient({
                 }}
                 className="rounded-lg p-1.5 text-[#5a7199] hover:bg-[#f4f8fc]"
               >
-                ✕
+                
               </button>
             </div>
 
             {error && (
               <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-700">
-                ❌ {error}
+                {error}
               </div>
             )}
 

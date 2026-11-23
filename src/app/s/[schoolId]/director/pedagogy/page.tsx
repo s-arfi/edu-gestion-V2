@@ -105,8 +105,8 @@ export default async function DirectorPedagogyPage({
             key={cs.id}
             className="p-4 rounded-xl border border-slate-200 bg-white shadow-xs relative overflow-hidden"
           >
-            <div className="absolute top-2 right-3 text-2xl opacity-20">
-              {idx === 0 ? "🥇" : idx === 1 ? "🥈" : "🥉"}
+            <div className="absolute top-2 right-3 text-lg font-black text-slate-300">
+              #{idx + 1}
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Rang #{idx + 1} Établissement

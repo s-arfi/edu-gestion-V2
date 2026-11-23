@@ -3,6 +3,7 @@ import { requireSchoolAccess } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/ui";
 import { schoolTrail } from "@/components/breadcrumbs";
+import { ComptableNavTabs } from "@/components/comptable-nav-tabs";
 import { ComptablePaymentsClient } from "@/components/comptable-payments-client";
 import { fullName } from "@/lib/utils";
 
@@ -107,10 +108,12 @@ export default async function FinancePaymentsPage({
             href={`/s/${schoolId}/finance`}
             className="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[#002b5b] transition"
           >
-            ← Tableau de bord financier
+            ← Tableau de bord
           </Link>
         }
       />
+
+      <ComptableNavTabs schoolId={schoolId} />
 
       <ComptablePaymentsClient
         schoolId={schoolId}

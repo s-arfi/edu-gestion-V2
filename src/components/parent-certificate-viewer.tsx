@@ -66,7 +66,7 @@ export function ParentCertificateViewer({
         <div className="mb-4 sm:mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3 sm:pb-4 print:hidden">
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#002b5b] text-sm text-white font-bold">
-              ✓
+              
             </span>
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-[#002b5b]">
@@ -83,7 +83,7 @@ export function ParentCertificateViewer({
               onClick={handlePrint}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#002b5b] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#003d80] transition"
             >
-              <span>🖨️</span>
+              <span></span>
               <span>Imprimer / PDF</span>
             </button>
             <button
@@ -91,7 +91,7 @@ export function ParentCertificateViewer({
               onClick={() => setIsOpen(false)}
               className="inline-flex items-center gap-1 rounded-xl border border-line bg-slate-100 hover:bg-slate-200 px-3 py-2 text-xs font-bold text-slate-700 transition"
             >
-              ✕ Fermer
+               Fermer
             </button>
           </div>
         </div>
@@ -200,7 +200,7 @@ export function ParentCertificateViewer({
         onClick={() => setIsOpen(true)}
         className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition shadow-2xs"
       >
-        <span>📄</span>
+        <span></span>
         <span>Consulter l'attestation officielle</span>
       </button>
 

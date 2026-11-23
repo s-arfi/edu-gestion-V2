@@ -150,7 +150,7 @@ export default async function SchedulePage({
                                 cell.teacher.lastName
                               )}
                             </div>
-                            {cell.room ? <div className="text-[10px] text-[#64748b] mt-0.5">📍 {cell.room.name}</div> : null}
+                            {cell.room ? <div className="text-[10px] text-[#64748b] mt-0.5">{cell.room.name}</div> : null}
                             {role === "SCHOOL_ADMIN" ? (
                               <form
                                 action={async () => {

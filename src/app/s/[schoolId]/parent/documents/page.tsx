@@ -98,8 +98,7 @@ export default async function ParentDocumentsPage({
       <div className="rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 to-indigo-50/50 p-5 shadow-xs">
         <div className="flex items-start gap-3.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#002b5b] text-lg text-white shadow-xs">
-            📑
-          </span>
+            </span>
           <div className="space-y-1 text-xs">
             <h3 className="font-bold text-[#002b5b] text-sm">
               Délivrance officielle des attestations & certificats
@@ -230,7 +229,7 @@ export default async function ParentDocumentsPage({
                           }
                         >
                           {isValidated
-                            ? "✓ Validée & Disponible"
+                            ? " Validée & Disponible"
                             : isRejected
                               ? "Refusée"
                               : "En cours d'instruction"}

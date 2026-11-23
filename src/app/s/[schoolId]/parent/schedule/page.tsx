@@ -121,7 +121,7 @@ export default async function ParentSchedulePage({
                                       </div>
                                       {cell.room && (
                                         <div className="mt-0.5 text-[10px] text-[#64748b]">
-                                          📍 {cell.room.name}
+                                          {cell.room.name}
                                         </div>
                                       )}
                                     </div>

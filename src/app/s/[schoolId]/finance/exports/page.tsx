@@ -3,6 +3,7 @@ import { requireSchoolAccess } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeader } from "@/components/ui";
 import { schoolTrail } from "@/components/breadcrumbs";
+import { ComptableNavTabs } from "@/components/comptable-nav-tabs";
 import { ComptableExportsClient } from "@/components/comptable-exports-client";
 import { fullName } from "@/lib/utils";
 
@@ -86,6 +87,8 @@ export default async function FinanceExportsPage({
           </Link>
         }
       />
+
+      <ComptableNavTabs schoolId={schoolId} />
 
       <ComptableExportsClient
         schoolId={schoolId}

@@ -162,9 +162,20 @@ export function Table({ children }: { children: ReactNode }) {
   );
 }
 
-export function Th({ children }: { children?: ReactNode }) {
+export function Th({
+  children,
+  className,
+}: {
+  children?: ReactNode;
+  className?: string;
+}) {
   return (
-    <th className="whitespace-nowrap border-b border-line bg-brand-soft/70 px-[var(--density-cell-x)] py-3 font-semibold text-brand text-xs uppercase tracking-wider">
+    <th
+      className={cn(
+        "whitespace-nowrap border-b border-line bg-brand-soft/70 px-[var(--density-cell-x)] py-3 font-semibold text-brand text-xs uppercase tracking-wider",
+        className
+      )}
+    >
       {children}
     </th>
   );

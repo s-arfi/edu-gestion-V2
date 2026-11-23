@@ -67,7 +67,7 @@ export default async function StudentCoursesPage({
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <PageHeader
-        title="📚 Mes Cours & Documents Pédagogiques"
+        title="Mes Cours & Documents Pédagogiques"
         description={`Classe de ${enrollment.class.name} · Retrouvez l'ensemble des leçons, fiches de révision et supports partagés par vos professeurs.`}
       />
 

@@ -72,7 +72,7 @@ export async function createEvaluationAction(
         schoolId,
         userId: student.userId,
         type: "SCHEDULE",
-        title: `📅 Nouveau contrôle : ${evaluation.subject.name}`,
+        title: `Nouveau contrôle : ${evaluation.subject.name}`,
         message: `Un contrôle "${title}" a été programmé pour le ${formattedDate}${
           startTime ? ` à ${startTime}` : ""
         }${room ? ` (Salle: ${room})` : ""}.`,
@@ -85,7 +85,7 @@ export async function createEvaluationAction(
       schoolId,
       studentId: student.id,
       type: "SCHEDULE",
-      title: `📅 Nouveau contrôle : ${evaluation.subject.name}`,
+      title: `Nouveau contrôle : ${evaluation.subject.name}`,
       message: `Un contrôle "${title}" a été planifié pour le ${formattedDate} (${evaluation.class.name}).`,
       link: `/s/${schoolId}/parent`,
     });

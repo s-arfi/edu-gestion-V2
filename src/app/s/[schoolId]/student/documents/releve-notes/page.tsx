@@ -150,7 +150,7 @@ export default async function ReleveNotesPage({
             </div>
           ) : null}
 
-          <PrintButton label="🖨️ Télécharger en PDF / Imprimer" className="text-xs px-4 py-2" />
+          <PrintButton label="Télécharger en PDF / Imprimer" className="text-xs px-4 py-2" />
         </div>
       </div>
 
@@ -302,11 +302,10 @@ export default async function ReleveNotesPage({
             <div className="flex items-center gap-2">
               <div className="h-16 w-16 rounded-full border border-dashed border-[#002b5b] p-1 flex items-center justify-center text-center rotate-[-8deg] bg-[#eef5fc]/60">
                 <span className="text-[7px] font-bold uppercase text-[#002b5b] leading-tight line-clamp-3">
-                  {school.name}<br />DIRECTION<br />★ VALIDÉ ★
-                </span>
+                  {school.name}<br />DIRECTION<br />VALIDÉ </span>
               </div>
               <span className="text-[10px] text-[#00875a] font-semibold">
-                ✓ Document officiel certifié
+                 Document officiel certifié
               </span>
             </div>
           </div>

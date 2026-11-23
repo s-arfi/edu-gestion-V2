@@ -63,7 +63,7 @@ export default async function CertificatScolaritePage({
         >
           &larr; Retour aux documents officiels
         </Link>
-        <PrintButton label="🖨️ Télécharger en PDF / Imprimer" className="text-xs px-4 py-2" />
+        <PrintButton label="Télécharger en PDF / Imprimer" className="text-xs px-4 py-2" />
       </div>
 
       {/* DOCUMENT OFFICIEL A4 */}
@@ -185,13 +185,13 @@ export default async function CertificatScolaritePage({
             <div className="mt-4 flex items-center gap-3">
               <div className="h-20 w-20 rounded-full border-2 border-dashed border-[#002b5b] p-1.5 flex items-center justify-center text-center rotate-[-12deg] bg-[#eef5fc]/50">
                 <span className="text-[8px] font-black uppercase text-[#002b5b] leading-tight line-clamp-3">
-                  ★ SCEAU ★<br />{school.name}<br />DIRECTION
+                  SCEAU <br />{school.name}<br />DIRECTION
                 </span>
               </div>
               <div className="text-[10px] text-[#5a7199]">
                 <p className="font-bold text-[#002b5b]">Vérification numérique :</p>
                 <p className="font-mono">ID: {certificateNumber}</p>
-                <p className="text-[#00875a] font-semibold">✓ Document Authentifié</p>
+                <p className="text-[#00875a] font-semibold"> Document Authentifié</p>
               </div>
             </div>
           </div>

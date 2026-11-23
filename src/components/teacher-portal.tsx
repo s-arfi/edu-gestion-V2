@@ -122,7 +122,7 @@ export function TeacherPortal(props: Props) {
             Une nouvelle journée, de nouvelles perspectives
           </p>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-white">
-            Bonjour, {props.teacherName.split(" ")[0]} 👋
+            Bonjour, {props.teacherName.split(" ")[0]}
           </h1>
           <p className="text-sm font-medium text-[#d7e6fb]">
             Le plaisir de transmettre commence ici.
@@ -284,7 +284,7 @@ function Calendar({ entries, lessons, today, year, onSelect }: { entries: Entry[
         <span className="block text-[#4b6485]">{e.className}</span>
         {view !== "month" && <span className="mt-0.5 block text-[11px] text-[#64748b]">{e.room}</span>}
         <span className={`mt-2 block font-semibold text-[11px] ${locked ? "text-emerald-700" : "text-[#002b5b]"}`}>
-          {locked ? "✓ Appel validé · Consulter" : "Ouvrir l’appel →"}
+          {locked ? " Appel validé · Consulter" : "Ouvrir l’appel →"}
         </span>
       </button>
     );
@@ -362,10 +362,10 @@ function SessionDialog({ schoolId, entry, date, students, onClose }: { schoolId:
         <h2 id="session-title" className="mt-3 text-2xl font-bold text-[#002b5b]">{entry.subject}</h2>
         <p className="mt-1 text-sm text-[#4b6485]">{format(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · {entry.start}–{entry.end} · {entry.room}</p>
       </div>
-      <Button variant="ghost" aria-label="Fermer" disabled={pending} onClick={onClose}>✕</Button>
+      <Button variant="ghost" aria-label="Fermer" disabled={pending} onClick={onClose}></Button>
     </div>
     <p className="mb-4 text-sm text-[#4b6485]">{students.length} étudiants · Modifiez chaque statut avant de valider définitivement l’appel.</p>
-    {locked && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">✓ Appel validé et verrouillé. Aucune modification possible.</p>}
+    {locked && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800"> Appel validé et verrouillé. Aucune modification possible.</p>}
     {!loading && waiting && !locked && <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">L’appel sera disponible le {format(date)} à {opensAt}, après les 15 premières minutes du cours (heure du Maroc).</p>}
     {error && <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-[#f4f8fc] p-3.5">
@@ -635,7 +635,7 @@ function CourseDetail({ course, students, entries, lessons, done, schoolId, base
               </div>
 
               <label className="block text-sm font-semibold text-[#002b5b]">
-                📖 Notions & chapitres à réviser (Topics to revise)
+                Notions & chapitres à réviser (Topics to revise)
                 <textarea
                   name="topics"
                   rows={3}
@@ -646,7 +646,7 @@ function CourseDetail({ course, students, entries, lessons, done, schoolId, base
               </label>
 
               <label className="block text-sm font-semibold text-[#002b5b]">
-                🚨 Consignes & matériel autorisé (Instructions & materials)
+                Consignes & matériel autorisé (Instructions & materials)
                 <textarea
                   name="instructions"
                   rows={3}
@@ -824,13 +824,13 @@ function CourseDetail({ course, students, entries, lessons, done, schoolId, base
                 <h3 className="font-bold text-[#002b5b] text-base">{ev.title}</h3>
                 {ev.topics && (
                   <div className="mt-2 rounded-lg bg-[#f8fafc] border border-line p-2.5 text-xs text-[#3d5278]">
-                    <strong className="text-[#002b5b] block mb-0.5">📖 Notions à réviser :</strong>
+                    <strong className="text-[#002b5b] block mb-0.5">Notions à réviser :</strong>
                     <p className="whitespace-pre-wrap">{ev.topics}</p>
                   </div>
                 )}
                 {ev.instructions && (
                   <div className="mt-2 rounded-lg bg-[#fff1f2] border border-[#ffe4e6] p-2.5 text-xs text-[#9f1239]">
-                    <strong className="text-[#e11d48] block mb-0.5">🚨 Consignes & matériel :</strong>
+                    <strong className="text-[#e11d48] block mb-0.5">Consignes & matériel :</strong>
                     <p className="whitespace-pre-wrap">{ev.instructions}</p>
                   </div>
                 )}

@@ -11,6 +11,7 @@ import {
   EmptyState,
 } from "@/components/ui";
 import { schoolTrail } from "@/components/breadcrumbs";
+import { ComptableNavTabs } from "@/components/comptable-nav-tabs";
 import { formatDate, formatMoney, fullName } from "@/lib/utils";
 
 export default async function CashRegisterPage({
@@ -99,10 +100,11 @@ export default async function CashRegisterPage({
         }
       />
 
+      <ComptableNavTabs schoolId={schoolId} />
+
       {/* Sélecteur de date du journal */}
       <div className="mb-6 rounded-xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <span className="text-xl">📅</span>
           <div>
             <div className="text-xs font-bold text-[#002b5b]">
               Journal de caisse du : {formatDate(targetDateStart)}

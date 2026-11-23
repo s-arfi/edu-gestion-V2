@@ -182,7 +182,7 @@ export default async function StudentDashboardPage({
           </span>
           <div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl text-white">
-              Bonjour, {student.firstName} 👋
+              Bonjour, {student.firstName}
             </h1>
             <p className="text-sm font-medium text-[#8fe3cf]">
               {enrollment
@@ -198,7 +198,7 @@ export default async function StudentDashboardPage({
               variant="secondary"
               className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold rounded-lg transition"
             >
-              📝 Examens & Évaluations
+              Examens & Évaluations
             </Button>
           </Link>
           <Link href={`/s/${schoolId}/student/homework`}>
@@ -206,7 +206,7 @@ export default async function StudentDashboardPage({
               variant="secondary"
               className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold rounded-lg transition"
             >
-              📝 Devoirs à rendre
+              Devoirs à rendre
             </Button>
           </Link>
           <Link href={`/s/${schoolId}/student/courses`}>
@@ -214,7 +214,7 @@ export default async function StudentDashboardPage({
               variant="secondary"
               className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold rounded-lg transition"
             >
-              📚 Mes cours
+              Mes cours
             </Button>
           </Link>
           <Link href={`/s/${schoolId}/student/profile`}>
@@ -222,7 +222,7 @@ export default async function StudentDashboardPage({
               variant="secondary"
               className="bg-white/10 text-white border-white/20 hover:bg-white/20 text-xs font-semibold rounded-lg transition"
             >
-              👤 Mon Profil
+              Mon Profil
             </Button>
           </Link>
           <Link href={`/s/${schoolId}/student/grades`}>
@@ -230,7 +230,7 @@ export default async function StudentDashboardPage({
               variant="secondary"
               className="bg-[#8fe3cf] text-[#002b5b] border-transparent hover:bg-[#7ed1be] text-xs font-bold rounded-lg shadow-xs transition"
             >
-              📊 Mes notes
+              Mes notes
             </Button>
           </Link>
         </div>
@@ -277,11 +277,11 @@ export default async function StudentDashboardPage({
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#4b6485]">
                 <span className="font-bold text-[#002b5b]">
-                  ⏱️ {nextClass.timeSlot.startTime} - {nextClass.timeSlot.endTime}
+                  ⏱ {nextClass.timeSlot.startTime} - {nextClass.timeSlot.endTime}
                 </span>
                 {nextClass.room ? (
                   <span className="rounded bg-[#f4f8fc] border border-line px-1.5 py-0.5 text-[11px] font-medium text-[#002b5b]">
-                    📍 {nextClass.room.name}
+                    {nextClass.room.name}
                   </span>
                 ) : null}
               </div>
@@ -483,7 +483,7 @@ export default async function StudentDashboardPage({
 
         {activeEvaluations.length === 0 ? (
           <div className="rounded-xl bg-[#f4f8fc] border border-line p-6 text-center text-sm font-medium text-[#002b5b]">
-            🎉 Aucune évaluation programmée pour le moment.
+            Aucune évaluation programmée pour le moment.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -497,7 +497,7 @@ export default async function StudentDashboardPage({
                     {ev.subject.name}
                   </span>
                   <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                    📅 {formatDate(ev.date)}
+                    {formatDate(ev.date)}
                   </span>
                 </div>
                 <h4 className="font-semibold text-xs text-[#002b5b] line-clamp-1">
@@ -505,7 +505,7 @@ export default async function StudentDashboardPage({
                 </h4>
                 <div className="flex items-center justify-between text-[11px] text-[#4b6485] border-t border-line/60 pt-1.5">
                   <span>
-                    ⏱️ {ev.startTime ? `${ev.startTime} (${ev.durationMin}m)` : `${ev.durationMin} min`}
+                    ⏱ {ev.startTime ? `${ev.startTime} (${ev.durationMin}m)` : `${ev.durationMin} min`}
                   </span>
                   <span className="font-medium text-[#002b5b]">Coeff. {ev.coefficient}</span>
                 </div>
@@ -536,7 +536,7 @@ export default async function StudentDashboardPage({
 
         {attendances.length === 0 ? (
           <div className="rounded-xl bg-[#e5f8f3] border border-[#8fe3cf]/40 p-6 text-center text-sm font-semibold text-[#002b5b]">
-            ✨ Aucune absence enregistrée. Bravo !
+             Aucune absence enregistrée. Bravo !
           </div>
         ) : (
           <Table>
@@ -563,7 +563,7 @@ export default async function StudentDashboardPage({
                       {formatDate(a.date)}
                     </Td>
                     <Td className="text-xs font-semibold text-[#4b6485]">
-                      ⏱️ {timeDisplay}
+                      ⏱ {timeDisplay}
                     </Td>
                     <Td className="font-semibold text-[#002b5b]">
                       {subjectName}
@@ -578,7 +578,7 @@ export default async function StudentDashboardPage({
                     <Td className="text-xs">
                       {a.justified || a.status === "EXCUSED" ? (
                         <span className="font-semibold text-emerald-700">
-                          ✓ {a.reason || "Justifiée"}
+                           {a.reason || "Justifiée"}
                         </span>
                       ) : (
                         <span className="font-medium text-rose-600">

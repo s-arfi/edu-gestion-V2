@@ -85,7 +85,7 @@ export async function createCourseMaterialAction(
         schoolId,
         userId: student.userId,
         type: "GENERAL",
-        title: `📚 Nouveau cours : ${course.subject.name}`,
+        title: `Nouveau cours : ${course.subject.name}`,
         message: `Le professeur a publié le support "${title}"${chapter ? ` (${chapter})` : ""}. Consultez-le dans votre espace cours.`,
         link: `/s/${schoolId}/student/courses`,
       });
@@ -95,7 +95,7 @@ export async function createCourseMaterialAction(
       schoolId,
       studentId: student.id,
       type: "GENERAL",
-      title: `📚 Cours publié : ${course.subject.name}`,
+      title: `Cours publié : ${course.subject.name}`,
       message: `Un support de cours "${title}" a été mis en ligne pour la classe ${course.class.name}.`,
       link: `/s/${schoolId}/parent`,
     });

@@ -88,6 +88,17 @@ export function ComptablePaymentsClient({
         f.className.toLowerCase().includes(searchStudent.toLowerCase()))
   );
 
+  const handlePrintReceipt = () => {
+    document.body.classList.add("printing-receipt");
+    const cleanup = () => {
+      document.body.classList.remove("printing-receipt");
+      window.removeEventListener("afterprint", cleanup);
+    };
+    window.addEventListener("afterprint", cleanup);
+    window.print();
+    setTimeout(cleanup, 2000);
+  };
+
   const handleSelectFee = (feeId: string) => {
     setSelectedFeeId(feeId);
     const found = fees.find((f) => f.id === feeId);
@@ -219,6 +230,36 @@ export function ComptablePaymentsClient({
                   </option>
                 ))}
               </select>
+
+              {filteredFees.length > 0 && (
+                <div className="mt-2 max-h-44 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100 bg-white shadow-2xs">
+                  {filteredFees.map((f) => {
+                    const isSelected = selectedFeeId === f.id;
+                    return (
+                      <button
+                        type="button"
+                        key={f.id}
+                        onClick={() => handleSelectFee(f.id)}
+                        className={`w-full p-2.5 flex items-center justify-between text-left text-xs transition ${
+                          isSelected
+                            ? "bg-sky-50 border-l-4 border-l-[#002b5b]"
+                            : "hover:bg-slate-50"
+                        }`}
+                      >
+                        <div>
+                          <span className="font-bold text-[#002b5b]">{f.studentName}</span>
+                          <span className="text-[11px] text-slate-500 ml-2">({f.className})</span>
+                          <span className="text-[11px] text-slate-400 block">{f.feeName}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="font-bold text-rose-700 block">{formatMoney(f.remainingAmount)}</span>
+                          <span className="text-[10px] text-slate-400">sur {formatMoney(f.amount)}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {selectedFee && (
@@ -263,10 +304,10 @@ export function ComptablePaymentsClient({
                   onChange={(e) => setMethod(e.target.value)}
                   required
                 >
-                  <option value="cash">💵 Espèces (Caisse comptoir)</option>
-                  <option value="check">📄 Chèque bancaire</option>
-                  <option value="transfer">🏦 Virement bancaire</option>
-                  <option value="card">💳 Carte bancaire</option>
+                  <option value="cash">Espèces (Caisse comptoir)</option>
+                  <option value="check">Chèque bancaire</option>
+                  <option value="transfer">Virement bancaire</option>
+                  <option value="card">Carte bancaire</option>
                 </Select>
               </Field>
             </div>
@@ -304,7 +345,7 @@ export function ComptablePaymentsClient({
         {/* Règles et conformité comptable */}
         <Card className="p-6 bg-slate-50/60 border-slate-200">
           <div className="flex items-center gap-2 mb-3">
-            <span className="text-xl">⚖️</span>
+            <span className="text-xl"></span>
             <h4 className="font-bold text-[#002b5b] text-sm">
               Norme Comptable Inaltérable
             </h4>
@@ -315,7 +356,7 @@ export function ComptablePaymentsClient({
             </p>
             <div className="p-3 bg-white rounded-lg border border-slate-200">
               <strong className="text-rose-700 block mb-1">
-                🚫 Interdiction de suppression
+                 Interdiction de suppression
               </strong>
               <span>
                 Une transaction validée ne peut <strong>jamais être supprimée</strong> de la base.
@@ -323,7 +364,7 @@ export function ComptablePaymentsClient({
             </div>
             <div className="p-3 bg-white rounded-lg border border-slate-200">
               <strong className="text-[#002b5b] block mb-1">
-                🔄 Avoir / Annulation motivée
+                 Avoir / Annulation motivée
               </strong>
               <span>
                 En cas d'erreur de saisie ou rejet bancaire, vous devez émettre un <strong>avoir compensatoire</strong> en indiquant le motif obligatoire. L'événement est consigné au journal d'audit.
@@ -351,93 +392,95 @@ export function ComptablePaymentsClient({
             Aucune transaction enregistrée.
           </div>
         ) : (
-          <Table>
-            <thead>
-              <tr>
-                <Th>Réf. Reçu</Th>
-                <Th>Date & Heure</Th>
-                <Th>Élève & Classe</Th>
-                <Th>Rubrique</Th>
-                <Th>Mode</Th>
-                <Th>Montant</Th>
-                <Th>Statut</Th>
-                <Th><div className="text-right">Actions</div></Th>
-              </tr>
-            </thead>
-            <tbody>
-              {initialPayments.map((p) => {
-                const isAvoir = p.status === "AVOIR";
+          <div className="max-h-[480px] overflow-y-auto overflow-x-auto divide-y divide-slate-100">
+            <Table>
+              <thead>
+                <tr>
+                  <Th>Réf. Reçu</Th>
+                  <Th>Date & Heure</Th>
+                  <Th>Élève & Classe</Th>
+                  <Th>Rubrique</Th>
+                  <Th>Mode</Th>
+                  <Th>Montant</Th>
+                  <Th>Statut</Th>
+                  <Th><div className="text-right">Actions</div></Th>
+                </tr>
+              </thead>
+              <tbody>
+                {initialPayments.map((p) => {
+                  const isAvoir = p.status === "AVOIR";
 
-                return (
-                  <tr key={p.id} className="hover:bg-slate-50/60 transition">
-                    <Td className="font-mono text-xs font-bold text-[#002b5b]">
-                      {p.reference}
-                    </Td>
-                    <Td className="text-xs text-slate-500 whitespace-nowrap">
-                      {formatDate(p.paidAt)}
-                    </Td>
-                    <Td>
-                      <div className="font-bold text-xs text-slate-900">
-                        {p.studentName}
-                      </div>
-                      <div className="text-[11px] text-slate-400">
-                        {p.className} · {p.studentMatricule}
-                      </div>
-                    </Td>
-                    <Td className="text-xs text-slate-700 font-medium">
-                      {p.feeName}
-                    </Td>
-                    <Td className="text-xs uppercase font-semibold text-slate-600">
-                      {p.method}
-                    </Td>
-                    <Td
-                      className={`font-black text-xs ${
-                        isAvoir ? "text-rose-500 line-through" : "text-emerald-700"
-                      }`}
-                    >
-                      {formatMoney(p.amount)}
-                    </Td>
-                    <Td>
-                      {isAvoir ? (
-                        <Badge tone="danger">Avoir / Annulé</Badge>
-                      ) : (
-                        <Badge tone="success">Validé</Badge>
-                      )}
-                    </Td>
-                    <Td className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setActiveReceipt(p)}
-                          className="px-2.5 py-1 text-xs font-bold rounded bg-sky-50 text-[#002b5b] border border-sky-200 hover:bg-sky-100 transition inline-flex items-center gap-1"
-                        >
-                          <span>📄 Reçu PDF</span>
-                        </button>
-
-                        {!isAvoir && (
+                  return (
+                    <tr key={p.id} className="hover:bg-slate-50/60 transition">
+                      <Td className="font-mono text-xs font-bold text-[#002b5b]">
+                        {p.reference}
+                      </Td>
+                      <Td className="text-xs text-slate-500 whitespace-nowrap">
+                        {formatDate(p.paidAt)}
+                      </Td>
+                      <Td>
+                        <div className="font-bold text-xs text-slate-900">
+                          {p.studentName}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {p.className} · {p.studentMatricule}
+                        </div>
+                      </Td>
+                      <Td className="text-xs text-slate-700 font-medium">
+                        {p.feeName}
+                      </Td>
+                      <Td className="text-xs uppercase font-semibold text-slate-600">
+                        {p.method}
+                      </Td>
+                      <Td
+                        className={`font-black text-xs ${
+                          isAvoir ? "text-rose-500 line-through" : "text-emerald-700"
+                        }`}
+                      >
+                        {formatMoney(p.amount)}
+                      </Td>
+                      <Td>
+                        {isAvoir ? (
+                          <Badge tone="danger">Avoir / Annulé</Badge>
+                        ) : (
+                          <Badge tone="success">Validé</Badge>
+                        )}
+                      </Td>
+                      <Td className="text-right">
+                        <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
-                            onClick={() => setCancelModalPayment(p)}
-                            className="px-2 py-1 text-[11px] font-semibold rounded text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition"
-                            title="Émettre un avoir motivé (interdiction de suppression)"
+                            onClick={() => setActiveReceipt(p)}
+                            className="px-2.5 py-1 text-xs font-bold rounded bg-sky-50 text-[#002b5b] border border-sky-200 hover:bg-sky-100 transition inline-flex items-center gap-1"
                           >
-                            Annuler / Avoir
+                            <span>Reçu PDF</span>
                           </button>
-                        )}
-                      </div>
-                    </Td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </Table>
+
+                          {!isAvoir && (
+                            <button
+                              type="button"
+                              onClick={() => setCancelModalPayment(p)}
+                              className="px-2 py-1 text-[11px] font-semibold rounded text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition"
+                              title="Émettre un avoir motivé (interdiction de suppression)"
+                            >
+                              Annuler / Avoir
+                            </button>
+                          )}
+                        </div>
+                      </Td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </Table>
+          </div>
         )}
       </Card>
 
       {/* MODAL 1: REÇU OFFICIEL PDF IMPRIMABLE */}
       {activeReceipt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl space-y-6">
+          <div id="printable-receipt" className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl space-y-6">
             {/* Header Reçu */}
             <div className="flex items-start justify-between pb-4 border-b border-slate-200">
               <div>
@@ -456,7 +499,7 @@ export function ComptablePaymentsClient({
                 onClick={() => setActiveReceipt(null)}
                 className="text-slate-400 hover:text-slate-700 text-lg font-bold"
               >
-                ✕
+                
               </button>
             </div>
 
@@ -530,10 +573,10 @@ export function ComptablePaymentsClient({
               </button>
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={handlePrintReceipt}
                 className="px-4 py-2 text-xs font-bold rounded-lg bg-[#002b5b] text-white hover:bg-[#001f42] shadow-sm flex items-center gap-2"
               >
-                <span>🖨️ Imprimer / Sauvegarder PDF</span>
+                <span>Imprimer / Sauvegarder PDF</span>
               </button>
             </div>
           </div>
@@ -545,7 +588,6 @@ export function ComptablePaymentsClient({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-2 text-rose-700">
-              <span className="text-xl">⚠️</span>
               <h3 className="font-bold text-sm">
                 Émettre un Avoir / Annuler la transaction
               </h3>

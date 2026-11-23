@@ -41,7 +41,7 @@ export default async function SubjectsPage({
             href={`/s/${schoolId}/subjects/import-export`}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-50 text-[#002b5b] border border-sky-200 hover:bg-sky-100 transition"
           >
-            <span>📥 Import / Export Masse</span>
+            <span>Import / Export Masse</span>
           </Link>
         }
       />

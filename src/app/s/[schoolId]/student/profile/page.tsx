@@ -90,7 +90,7 @@ export default async function StudentProfilePage({
               type="button"
               className="rounded-lg bg-[#8fe3cf] hover:bg-[#7ed1be] px-4 py-2 text-xs font-bold text-[#002b5b] transition active:scale-95 shadow-xs"
             >
-              🔒 Modifier mon mot de passe
+              Modifier mon mot de passe
             </button>
           </Link>
         </div>
@@ -101,7 +101,7 @@ export default async function StudentProfilePage({
         {/* 1. État Civil & Coordonnées */}
         <Card className="p-6 space-y-4">
           <div className="flex items-center gap-2 border-b border-[#eef2f7] pb-3">
-            <span className="text-xl">🪪</span>
+            <span className="text-xl"></span>
             <h2 className="text-base font-bold text-[#0c2340]">
               État Civil &amp; Coordonnées de l&apos;Élève
             </h2>
@@ -184,7 +184,7 @@ export default async function StudentProfilePage({
         {/* 2. Scolarité & Dossier */}
         <Card className="p-6 space-y-4">
           <div className="flex items-center gap-2 border-b border-[#eef2f7] pb-3">
-            <span className="text-xl">🏫</span>
+            <span className="text-xl"></span>
             <h2 className="text-base font-bold text-[#0c2340]">
               Scolarité &amp; Inscription
             </h2>
@@ -211,7 +211,7 @@ export default async function StudentProfilePage({
                 Classe inscrite :
               </span>
               <span className="inline-flex items-center gap-1.5 font-bold text-[#002b5b] bg-[#e4ecf8] px-2.5 py-0.5 rounded-md mt-0.5">
-                🎓 {enrollment?.class.name || "Non inscrit(e)"}
+                {enrollment?.class.name || "Non inscrit(e)"}
               </span>
             </div>
             <div>
@@ -248,7 +248,7 @@ export default async function StudentProfilePage({
       {/* 3. Responsables Légaux (Parents) */}
       <Card className="p-6 space-y-4">
         <div className="flex items-center gap-2 border-b border-[#eef2f7] pb-3">
-          <span className="text-xl">👨‍👩‍👦</span>
+          <span className="text-xl"></span>
           <h2 className="text-base font-bold text-[#0c2340]">
             Responsables Légaux &amp; Personnes à Prévenir
           </h2>
@@ -270,10 +270,10 @@ export default async function StudentProfilePage({
                   {fullName(link.parent.firstName, link.parent.lastName)}
                 </h3>
                 {link.parent.phone && (
-                  <p className="text-[#3d5278]">📞 {link.parent.phone}</p>
+                  <p className="text-[#3d5278]"> {link.parent.phone}</p>
                 )}
                 {link.parent.email && (
-                  <p className="text-[#5a7199]">✉️ {link.parent.email}</p>
+                  <p className="text-[#5a7199]"> {link.parent.email}</p>
                 )}
               </div>
             ))}
@@ -281,13 +281,12 @@ export default async function StudentProfilePage({
         )}
       </Card>
 
-      {/* 4. Sécurité & Modification du Mot de Passe 🔒 */}
+      {/* 4. Sécurité & Modification du Mot de Passe */}
       <Card className="p-6 border-l-4 border-l-[#002b5b]">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef5fc] text-2xl text-[#002b5b]">
-              🔒
-            </div>
+              </div>
             <div>
               <h2 className="text-base font-bold text-[#0c2340]">
                 Sécurité du Compte & Mot de Passe
@@ -302,7 +301,7 @@ export default async function StudentProfilePage({
             href={`/s/${schoolId}/student/profile/password`}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#002b5b] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#001e42] hover:shadow"
           >
-            <span>🔑</span>
+            <span></span>
             <span>Modifier mon mot de passe</span>
             <span>&rarr;</span>
           </Link>

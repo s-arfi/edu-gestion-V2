@@ -84,7 +84,7 @@ export function StudentHomeworkClient({
     startTransition(async () => {
       const res = await submitHomeworkAction(schoolId, selectedHomework.id, formData);
       if (res.success) {
-        setUploadSuccess("✓ Votre travail a été transmis avec succès au professeur !");
+        setUploadSuccess(" Votre travail a été transmis avec succès au professeur !");
         // Mise à jour locale optimiste
         const fileInput = form.querySelector('input[type="file"]') as HTMLInputElement;
         const uploadedFile = fileInput?.files?.[0];
@@ -162,7 +162,7 @@ export function StudentHomeworkClient({
       {/* Liste des devoirs */}
       {filteredHomeworks.length === 0 ? (
         <Card className="p-10 text-center">
-          <p className="text-4xl mb-2">🎉</p>
+          <p className="text-4xl mb-2"></p>
           <h3 className="font-bold text-[#002b5b] text-base">Aucun devoir dans cette liste</h3>
           <p className="text-xs text-[#5a7199] mt-1">
             {filter === "PENDING"
@@ -184,7 +184,7 @@ export function StudentHomeworkClient({
                 <div>
                   <div className="flex items-center justify-between gap-2 border-b border-line/60 pb-3">
                     <span className="rounded-lg bg-[#eaf2fb] px-2.5 py-1 text-xs font-bold text-[#002b5b]">
-                      📚 {h.subjectName}
+                      {h.subjectName}
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${dueInfo.color}`}
@@ -204,8 +204,8 @@ export function StudentHomeworkClient({
                   )}
 
                   <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#4b6485]">
-                    <span>👨‍🏫 Prof. {h.teacherName}</span>
-                    <span>📅 Pour le {formatDate(h.dueDate)}</span>
+                    <span>Prof. {h.teacherName}</span>
+                    <span>Pour le {formatDate(h.dueDate)}</span>
                   </div>
 
                   {h.fileUrl && (
@@ -216,7 +216,7 @@ export function StudentHomeworkClient({
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#002b5b] hover:underline bg-[#f4f8fc] px-3 py-1.5 rounded-lg border border-line"
                       >
-                        <span>📎 Sujet joint par le professeur</span>
+                        <span>Sujet joint par le professeur</span>
                         {h.fileName && (
                           <span className="text-[10px] text-[#4b6485]">({h.fileName})</span>
                         )}
@@ -231,7 +231,7 @@ export function StudentHomeworkClient({
                     <div className="flex items-center justify-between gap-2">
                       <div className="text-xs">
                         <span className="inline-block rounded-full bg-[#e5f8f3] px-2.5 py-0.5 text-xs font-bold text-[#002b5b] border border-[#8fe3cf]">
-                          ✓ Devoir rendu
+                           Devoir rendu
                         </span>
                         <p className="text-[11px] text-[#4b6485] mt-1">
                           Le {formatDate(h.submission!.submittedAt)}
@@ -253,7 +253,7 @@ export function StudentHomeworkClient({
                       onClick={() => setSelectedHomework(h)}
                       className="w-full rounded-lg bg-[#002b5b] px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#1a4a82] active:scale-95 transition flex items-center justify-center gap-2"
                     >
-                      <span>📤</span>
+                      <span></span>
                       <span>Déposer mon devoir (PDF, photo, document)</span>
                     </button>
                   )}
@@ -285,7 +285,7 @@ export function StudentHomeworkClient({
                 onClick={() => setSelectedHomework(null)}
                 className="h-8 w-8 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center font-bold"
               >
-                ✕
+                
               </button>
             </div>
 
@@ -317,7 +317,7 @@ export function StudentHomeworkClient({
                       const f = e.target.files?.[0];
                       const lbl = document.getElementById("fileSelectedLabel");
                       if (lbl && f) {
-                        lbl.innerText = `✓ Fichier choisi : ${f.name} (${Math.round(f.size / 1024)} Ko)`;
+                        lbl.innerText = ` Fichier choisi : ${f.name} (${Math.round(f.size / 1024)} Ko)`;
                         lbl.className = "text-xs font-bold text-[#00875a] mt-2 block";
                       }
                     }}
@@ -326,7 +326,7 @@ export function StudentHomeworkClient({
                     htmlFor="homeworkFileInput"
                     className="cursor-pointer flex flex-col items-center"
                   >
-                    <span className="text-3xl">📁</span>
+                    <span className="text-3xl"></span>
                     <span className="mt-2 text-xs font-bold text-[#002b5b]">
                       Sélectionner un fichier (PDF, Word, image, ZIP)
                     </span>

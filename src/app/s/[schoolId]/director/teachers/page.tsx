@@ -96,7 +96,7 @@ export default async function DirectorTeachersPage({
               href={`/s/${schoolId}/audit`}
               className="px-3.5 py-2 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition"
             >
-              🛡️ Audit Logs de l'Établissement
+              Audit Logs de l'Établissement
             </Link>
           </div>
         }

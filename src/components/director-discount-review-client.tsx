@@ -141,7 +141,7 @@ export function DirectorDiscountReviewClient({ schoolId, discounts }: Props) {
                             }
                             className="px-2.5 py-1 text-xs font-bold rounded bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 transition"
                           >
-                            ✓ Approuver
+                             Approuver
                           </button>
                           <button
                             type="button"
@@ -150,7 +150,7 @@ export function DirectorDiscountReviewClient({ schoolId, discounts }: Props) {
                             }
                             className="px-2.5 py-1 text-xs font-semibold rounded bg-rose-50 text-rose-700 border border-rose-300 hover:bg-rose-100 transition"
                           >
-                            ✕ Refuser
+                             Refuser
                           </button>
                         </div>
                       ) : (

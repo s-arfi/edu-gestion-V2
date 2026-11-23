@@ -16,37 +16,37 @@ export interface ParentChildDocInfo {
 const DOCUMENT_TYPES = [
   {
     code: "CERTIFICAT_SCOLARITE",
-    label: "🎓 Certificat de scolarité",
+    label: "Certificat de scolarité",
     defaultTitle: "Certificat de scolarité",
     description: "Atteste de l'inscription et de la fréquentation régulière de l'élève (CAF, Mutuelle, Employeur).",
   },
   {
     code: "ATTESTATION_PRESENCE",
-    label: "📋 Attestation d'assiduité & présence",
+    label: " Attestation d'assiduité & présence",
     defaultTitle: "Attestation d'assiduité scolaire",
     description: "Confirme la régularité des présences de l'élève sur la période en cours.",
   },
   {
     code: "RELEVE_NOTES",
-    label: "📊 Relevé de notes officiel certifié",
+    label: "Relevé de notes officiel certifié",
     defaultTitle: "Relevé de notes certifié conforme",
     description: "Document officiel signé par la direction récapitulant les évaluations.",
   },
   {
     code: "ATTESTATION_INSCRIPTION",
-    label: "📝 Attestation d'inscription scolaire",
+    label: "Attestation d'inscription scolaire",
     defaultTitle: "Attestation d'inscription",
     description: "Justifie de l'inscription ferme de l'enfant pour l'année académique active.",
   },
   {
     code: "CERTIFICAT_RADIATION",
-    label: "🚪 Certificat de radiation (Exeat)",
+    label: "Certificat de radiation (Exeat)",
     defaultTitle: "Certificat de radiation (Exeat)",
     description: "Requis pour le changement d'établissement scolaire.",
   },
   {
     code: "AUTRE",
-    label: "✍️ Autre demande sur mesure",
+    label: "Autre demande sur mesure",
     defaultTitle: "Demande de document spécifique",
     description: "Toute autre pièce justificative demandée par un organisme extérieur.",
   },
@@ -138,13 +138,13 @@ export function ParentDocumentRequestModal({
                 onClick={() => setIsOpen(false)}
                 className="rounded-lg p-1 text-[#4b6485] hover:bg-slate-100 text-lg font-bold"
               >
-                ✕
+                
               </button>
             </div>
 
             {errorMessage && (
               <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
-                ⚠️ {errorMessage}
+                {errorMessage}
               </div>
             )}
 
@@ -235,7 +235,7 @@ export function ParentDocumentRequestModal({
                       className="text-[#002b5b]"
                     />
                     <div>
-                      <p className="font-bold">📱 Numérique (PDF)</p>
+                      <p className="font-bold">Numérique (PDF)</p>
                       <p className="text-[10px] text-[#64748b]">Téléchargement direct</p>
                     </div>
                   </label>
@@ -256,7 +256,7 @@ export function ParentDocumentRequestModal({
                       className="text-[#002b5b]"
                     />
                     <div>
-                      <p className="font-bold">📄 Copie papier</p>
+                      <p className="font-bold">Copie papier</p>
                       <p className="text-[10px] text-[#64748b]">À retirer à l'accueil</p>
                     </div>
                   </label>

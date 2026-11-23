@@ -34,7 +34,7 @@ export function FlashToast() {
     >
       <div className="flex items-start gap-3">
         <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-brand">
-          ✓
+          
         </span>
         <p>{message}</p>
         <button
