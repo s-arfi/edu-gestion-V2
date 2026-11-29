@@ -1,5 +1,6 @@
 import fs from "fs/promises";
 import path from "path";
+import { randomUUID } from "node:crypto";
 
 const BASE_STORAGE_DIR = path.join(process.cwd(), "storage", "justificatifs");
 
@@ -15,8 +16,11 @@ export async function saveSecureJustificatif({
   const schoolDir = path.join(BASE_STORAGE_DIR, schoolId);
   await fs.mkdir(schoolDir, { recursive: true });
 
-  const ext = path.extname(file.name) || (file.type === "image/webp" ? ".webp" : ".bin");
-  const safeBaseName = `${attendanceId}_${Date.now()}${ext}`;
+  const ext = path.extname(file.name).toLowerCase() || (file.type === "image/webp" ? ".webp" : "");
+  if (![".pdf", ".png", ".jpg", ".jpeg", ".webp"].includes(ext) || file.size > 5 * 1024 * 1024) {
+    throw new Error("Pièce justificative non prise en charge.");
+  }
+  const safeBaseName = `${attendanceId}_${randomUUID()}${ext}`;
   const absolutePath = path.join(schoolDir, safeBaseName);
 
   const arrayBuffer = await file.arrayBuffer();
@@ -37,8 +41,11 @@ export async function readSecureJustificatif(relativePath: string): Promise<{
   mimeType: string;
 } | null> {
   // Sécurité anti-Directory Traversal
-  const safeRelative = path.normalize(relativePath).replace(/^(\.\.(\/|\\|$))+/, "");
-  const absolutePath = path.join(BASE_STORAGE_DIR, safeRelative);
+  const absolutePath = path.resolve(BASE_STORAGE_DIR, relativePath);
+  const relative = path.relative(BASE_STORAGE_DIR, absolutePath);
+  if (!relative || path.isAbsolute(relative) || relative === ".." || relative.startsWith(`..${path.sep}`)) {
+    return null;
+  }
 
   try {
     const buffer = await fs.readFile(absolutePath);

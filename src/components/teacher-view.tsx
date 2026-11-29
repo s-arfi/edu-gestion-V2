@@ -3,6 +3,9 @@ import { getTeacherData } from "@/lib/teacher";
 import { TeacherPortal } from "@/components/teacher-portal";
 import { Button, Card, EmptyState } from "@/components/ui";
 import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { absenceIncidents } from "@/lib/absence-incidents";
+import { reportAttendanceError } from "@/app/actions/teacher";
 
 export async function TeacherView({ schoolId, section = "dashboard", assignmentId }: { schoolId: string; section?: string; assignmentId?: string }) {
   if (!["dashboard", "calendar", "courses", "students"].includes(section)) notFound();
@@ -38,6 +41,19 @@ export async function TeacherView({ schoolId, section = "dashboard", assignmentI
     );
   }
   const { teacher, year, enrollments, lessons, evaluations = [], homeworks = [], courseMaterials = [] } = data;
+  const attendance = section === "students" && year ? await prisma.attendance.findMany({
+    where: { schoolId, teacherId: teacher.id, date: {
+      gte: new Date(year.startDate.toISOString().slice(0, 10)),
+      lte: new Date(`${year.endDate.toISOString().slice(0, 10)}T23:59:59.999Z`),
+    } },
+    include: { student: true, subject: true },
+    orderBy: { date: "desc" },
+  }) : [];
+  const byStudent = new Map<string, typeof attendance>();
+  for (const row of attendance) {
+    if (!byStudent.has(row.studentId)) byStudent.set(row.studentId, []);
+    byStudent.get(row.studentId)?.push(row);
+  }
   if (assignmentId && !teacher.assignments.some(a => a.id === assignmentId)) notFound();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
@@ -104,6 +120,7 @@ export async function TeacherView({ schoolId, section = "dashboard", assignmentI
   });
 
   return (
+    <>
     <TeacherPortal
       schoolId={schoolId}
       section={section}
@@ -142,5 +159,25 @@ export async function TeacherView({ schoolId, section = "dashboard", assignmentI
       }))}
       lessons={lessons.filter(l => l.completed).map(l => ({ entryId: l.scheduleEntryId, date: l.date }))}
     />
+    {section === "students" && attendance.length > 0 && <Card className="mt-6 space-y-3">
+      <h2 className="font-semibold">Présences à mes séances</h2>
+      {[...byStudent].map(([id, rows]) => {
+        const incidents = absenceIncidents(rows);
+        return <details key={id} className="border-b pb-2">
+          <summary>{rows[0].student.firstName} {rows[0].student.lastName} · {rows.filter(row => row.status === "ABSENT").length} absence(s)</summary>
+          {incidents.map(incident => <p key={incident.key}>{incident.label}</p>)}
+          {rows.map(row => <div key={row.id} className="my-2">
+            <p>{row.date.toLocaleDateString("fr-FR", { timeZone: "UTC" })} · {row.subject?.name} · {
+              { PRESENT: "Présent", ABSENT: "Absent", LATE: "Retard", EXCUSED: "Absence justifiée" }[row.status]
+            }</p>
+            <form action={reportAttendanceError.bind(null, schoolId, row.id)} className="flex flex-wrap gap-2">
+              <input name="message" aria-label="Erreur de saisie" placeholder="Erreur de saisie" required maxLength={500} />
+              <button type="submit">Signaler</button>
+            </form>
+          </div>)}
+        </details>;
+      })}
+    </Card>}
+    </>
   );
 }

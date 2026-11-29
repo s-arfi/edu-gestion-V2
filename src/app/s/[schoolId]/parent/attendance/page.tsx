@@ -2,6 +2,8 @@ import { requireSchoolAccess } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { fullName } from "@/lib/utils";
+import { AbsenceSummary } from "@/components/absence-summary";
+import { absenceSummary } from "@/lib/absence-policy";
 import {
   ParentAttendanceClient,
   type ParentAttendanceItem,
@@ -20,6 +22,7 @@ export default async function ParentAttendancePage({
     where: { schoolId, userId: user.id },
     include: {
       children: {
+        where: { student: { schoolId } },
         include: {
           student: {
             include: {
@@ -41,6 +44,11 @@ export default async function ParentAttendancePage({
 
   const children = parent.children.map((c) => c.student);
   const studentIds = children.map((s) => s.id);
+  const year = await prisma.academicYear.findFirst({ where: { schoolId, isCurrent: true } });
+  const alerts = year ? await prisma.attendanceEvent.findMany({
+    where: { schoolId, academicYearId: year.id, studentId: { in: studentIds }, resolvedAt: null },
+    orderBy: { occurredAt: "desc" },
+  }) : [];
 
   const childrenList: ParentChildInfo[] = children.map((c) => ({
     id: c.id,
@@ -91,7 +99,7 @@ export default async function ParentAttendancePage({
       justificationStatus,
       justificationType: a.justificationType,
       justificationComment: a.justificationComment,
-      justificationFile: a.justificationFile,
+      hasFile: Boolean(a.justificationFile),
       rejectionReason: a.rejectionReason,
     };
   });
@@ -103,6 +111,14 @@ export default async function ParentAttendancePage({
         description="Suivez l'assiduité de vos enfants et transmettez vos justificatifs médicaux ou familiaux directement à la scolarité."
       />
 
+      {year && children.map(child => (
+        <AbsenceSummary key={child.id} name={fullName(child.firstName, child.lastName)}
+          alerts={alerts.filter(alert => alert.studentId === child.id)}
+          summary={absenceSummary(attendances.filter(row => row.studentId === child.id &&
+            row.date.toISOString().slice(0, 10) >= year.startDate.toISOString().slice(0, 10) &&
+            row.date.toISOString().slice(0, 10) <= year.endDate.toISOString().slice(0, 10),
+          ))} />
+      ))}
       <ParentAttendanceClient
         schoolId={schoolId}
         initialRows={initialRows}

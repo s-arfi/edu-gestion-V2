@@ -490,6 +490,22 @@ model Attendance {
   @@index([schoolId, studentId])
 }
 
+model AttendanceEvent {
+  id             String    @id @default(cuid())
+  schoolId       String
+  academicYearId String
+  studentId      String
+  key            String
+  type           String
+  label          String
+  occurredAt     DateTime
+  createdAt      DateTime  @default(now())
+  resolvedAt     DateTime?
+
+  @@unique([schoolId, academicYearId, studentId, key])
+  @@index([schoolId, resolvedAt, createdAt])
+}
+
 model FeeType {
   id          String  @id @default(cuid())
   schoolId    String

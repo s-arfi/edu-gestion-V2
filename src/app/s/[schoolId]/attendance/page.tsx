@@ -13,7 +13,7 @@ import {
   EmptyState,
 } from "@/components/ui";
 import { AttendanceLive } from "@/components/attendance-live";
-import { reviewAttendanceJustificationAction } from "@/app/actions/attendance";
+import { correctAttendanceAction, reviewAttendanceJustificationAction } from "@/app/actions/attendance";
 import { AttendanceScan } from "@/components/attendance-scan";
 import { AutoFilterForm } from "@/components/auto-filter-form";
 import { schoolTrail } from "@/components/breadcrumbs";
@@ -32,20 +32,27 @@ export default async function AttendancePage({
 }) {
   const { schoolId } = await params;
   const sp = await searchParams;
-  const { school } = await requireSchoolAccess(schoolId, ["SCHOOL_ADMIN", "TEACHER"]);
+  const { school, role, user } = await requireSchoolAccess(schoolId, ["SCHOOL_ADMIN", "TEACHER"]);
 
   const year = await prisma.academicYear.findFirst({
     where: { schoolId, isCurrent: true },
   });
   const classes = await prisma.class.findMany({
-    where: { schoolId },
+    where: {
+      schoolId,
+      ...(role === "TEACHER" ? { scheduleEntries: { some: { teacher: { userId: user.id } } } } : {}),
+    },
     orderBy: { name: "asc" },
   });
 
-  const classId = sp.classId || classes[0]?.id;
+  const classId = classes.find(item => item.id === sp.classId)?.id ?? classes[0]?.id;
   const dateStr = sp.date || new Date().toISOString().slice(0, 10);
   const date = new Date(dateStr);
   date.setHours(12, 0, 0, 0);
+  const selectedDayStart = new Date(`${dateStr}T00:00:00.000Z`);
+  const selectedDayEnd = new Date(`${dateStr}T23:59:59.999Z`);
+  const showSelectedDay = role === "SCHOOL_ADMIN" && Boolean(sp.date && classId) &&
+    Number.isFinite(selectedDayStart.getTime());
 
   const students =
     classId && year
@@ -68,11 +75,13 @@ export default async function AttendancePage({
   const recent = await prisma.attendance.findMany({
     where: {
       schoolId,
-      status: { in: ["ABSENT", "LATE", "EXCUSED"] },
+      ...(role === "TEACHER" ? { teacher: { userId: user.id } } : {}),
+      ...(showSelectedDay ? { classId, date: { gte: selectedDayStart, lte: selectedDayEnd } }
+        : { status: { in: ["ABSENT", "LATE", "EXCUSED"] } }),
     },
     include: { student: true, class: true },
     orderBy: { date: "desc" },
-    take: 20,
+    take: showSelectedDay ? undefined : 20,
   });
 
   const selectedClass = classes.find((c) => c.id === classId);
@@ -84,14 +93,20 @@ export default async function AttendancePage({
     }
   );
 
-  const pendingJustifications = await prisma.attendance.findMany({
+  const pendingJustifications = role === "SCHOOL_ADMIN" ? await prisma.attendance.findMany({
     where: {
       schoolId,
       justificationStatus: "EN_ATTENTE_VALIDATION",
     },
     include: { student: true, class: true, subject: true },
     orderBy: { date: "desc" },
-  });
+  }) : [];
+  const activeAlerts = role === "SCHOOL_ADMIN" && year ? await prisma.attendanceEvent.findMany({
+    where: { schoolId, academicYearId: year.id, studentId: { in: students.map(student => student.id) }, resolvedAt: null,
+      type: { in: ["ATTENDANCE_PATTERN", "ATTENDANCE_THRESHOLD", "EXAM_INELIGIBLE"] } },
+    orderBy: { occurredAt: "desc" },
+  }) : [];
+  const studentNames = new Map(students.map(student => [student.id, fullName(student.firstName, student.lastName)]));
 
   return (
     <div>
@@ -113,6 +128,12 @@ export default async function AttendancePage({
         }
       />
 
+      {activeAlerts.length > 0 && <Card>
+        <h2 className="font-semibold">Alertes d’assiduité de la classe</h2>
+        <ul className="list-inside list-disc">
+          {activeAlerts.map(alert => <li key={alert.id}>{studentNames.get(alert.studentId)} · {alert.label}</li>)}
+        </ul>
+      </Card>}
       {/* Section validation des justificatifs d'absences */}
       {pendingJustifications.length > 0 && (
         <div className="mb-8 rounded-xl border border-amber-200 bg-amber-50/60 p-5 shadow-xs space-y-3">
@@ -291,7 +312,7 @@ export default async function AttendancePage({
         </div>
 
         <div>
-          <h2 className="mb-3 font-semibold">Historique récent</h2>
+          <h2 className="mb-3 font-semibold">{showSelectedDay ? "Appels de la journée" : "Historique récent"}</h2>
           {recent.length === 0 ? (
             <EmptyState message="Aucune absence récente." />
           ) : (
@@ -301,6 +322,7 @@ export default async function AttendancePage({
                   <Th>Date</Th>
                   <Th>Élève</Th>
                   <Th>Statut</Th>
+                  {role === "SCHOOL_ADMIN" && <Th>Actions</Th>}
                 </tr>
               </thead>
               <tbody>
@@ -325,9 +347,38 @@ export default async function AttendancePage({
                               : "neutral"
                         }
                       >
-                        {a.status === "ABSENT" ? "Absent" : a.status === "LATE" ? "Retard" : "Excusé"}
+                        {{ PRESENT: "Présent", ABSENT: "Absent", LATE: "Retard", EXCUSED: "Excusé" }[a.status]}
                       </Badge>
                     </Td>
+                    {role === "SCHOOL_ADMIN" && <Td>
+                      <details>
+                        <summary>Corriger</summary>
+                        <form className="grid gap-2" action={correctAttendanceAction.bind(null, schoolId, a.id)}>
+                          <select name="status" aria-label="Nouveau statut" defaultValue={a.status}>
+                            <option value="PRESENT">Présent</option>
+                            <option value="ABSENT">Absent</option>
+                            <option value="LATE">Retard</option>
+                            <option value="EXCUSED">Absence justifiée</option>
+                          </select>
+                          <input name="reason" aria-label="Motif de correction" placeholder="Motif" required maxLength={500} />
+                          <button type="submit">Enregistrer la correction</button>
+                        </form>
+                      </details>
+                      {["JUSTIFIE_VALIDE", "JUSTIFIE_REFUSE"].includes(a.justificationStatus) && <details>
+                        <summary>Réexaminer le justificatif</summary>
+                        <form className="grid gap-2" action={async form => {
+                          "use server";
+                          const result = await reviewAttendanceJustificationAction(schoolId, a.id,
+                            form.get("decision") === "APPROVE" ? "APPROVE" : "REJECT",
+                            String(form.get("rejectionReason") ?? ""));
+                          if (!result.success) throw new Error(result.error);
+                        }}>
+                          <input name="rejectionReason" aria-label="Motif du refus" placeholder="Motif en cas de refus" />
+                          <button name="decision" value="APPROVE">Accepter</button>
+                          <button name="decision" value="REJECT">Refuser</button>
+                        </form>
+                      </details>}
+                    </Td>}
                   </tr>
                 ))}
               </tbody>
