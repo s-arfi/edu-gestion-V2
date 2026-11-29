@@ -139,16 +139,23 @@ body {
   font-size: .875rem;
   font-weight: 600;
 }
-@media (max-width: 767px) {
-  aside.no-print { width: 11rem; }
-  main { padding-left: 1rem; padding-right: 1rem; }
+
+/* Optimisations tactiles mobiles & tablettes */
+* {
+  -webkit-tap-highlight-color: transparent;
 }
-@media (max-width: 540px) {
-  body > div.flex.min-h-screen { flex-direction: column; }
-  aside.no-print { width: 100%; }
-  aside.no-print nav { display: flex; overflow-x: auto; padding: .5rem; }
-  aside.no-print nav > div { display: flex; gap: .25rem; }
-  aside.no-print nav a { white-space: nowrap; }
+
+.overflow-x-auto,
+.overflow-y-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @keyframes landing-float {

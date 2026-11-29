@@ -411,8 +411,8 @@ export function DirectorBulletinsClient({
 
       {/* MODAL VISA ÉLECTRONIQUE DU DIRECTEUR */}
       {signatureModalCard && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-2 text-[#002b5b]">
               <h3 className="font-bold text-base">
                 Visa Électronique Officiel du Directeur

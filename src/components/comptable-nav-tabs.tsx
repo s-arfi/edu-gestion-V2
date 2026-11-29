@@ -28,7 +28,7 @@ export function ComptableNavTabs({ schoolId }: Props) {
 
   return (
     <div className="no-print mb-6">
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none border-b border-slate-200">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none border-b border-slate-200 -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
         {tabs.map((tab) => {
           const active = isTabActive(tab.href, tab.exact);
           return (
@@ -36,7 +36,7 @@ export function ComptableNavTabs({ schoolId }: Props) {
               key={tab.href}
               href={tab.href}
               className={cn(
-                "whitespace-nowrap px-4 py-2 text-xs font-bold transition border-b-2 -mb-[2px]",
+                "whitespace-nowrap px-3.5 sm:px-4 py-2.5 sm:py-2 text-xs font-bold transition border-b-2 -mb-[2px] touch-manipulation",
                 active
                   ? "border-[#002b5b] text-[#002b5b] bg-white rounded-t-lg shadow-2xs"
                   : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 rounded-t-lg"
