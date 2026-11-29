@@ -177,6 +177,7 @@ model Class {
   schoolId  String
   name      String
   level     String?
+  filiere   String?
   capacity  Int?
   createdAt DateTime @default(now())
 
