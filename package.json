@@ -8,13 +8,15 @@
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "tsx prisma/import-hec.ts",
+    "db:import-hec": "tsx prisma/import-hec.ts",
+    "db:seed:legacy": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "seed": "tsx prisma/import-hec.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

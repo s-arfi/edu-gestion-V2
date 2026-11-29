@@ -45,11 +45,24 @@ const DEFAULT_TEMPLATES: Array<{
   },
 ];
 
-export async function ensureDefaultTemplates(schoolId: string) {
+export async function ensureDefaultTemplates(
+  schoolId: string,
+  options?: { reset?: boolean }
+) {
+  const reset = Boolean(options?.reset);
   for (const t of DEFAULT_TEMPLATES) {
     await prisma.messageTemplate.upsert({
       where: { schoolId_key: { schoolId, key: t.key } },
-      update: {},
+      update: reset
+        ? {
+            name: t.name,
+            channel: "MULTI",
+            subject: t.subject,
+            body: t.body,
+            active: true,
+            whatsappTemplateName: null,
+          }
+        : {},
       create: {
         schoolId,
         key: t.key,

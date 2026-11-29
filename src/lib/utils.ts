@@ -18,7 +18,8 @@ export function slugify(text: string) {
 export function formatDate(date: Date | string | null | undefined) {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleDateString("fr-FR");
+  // Fuseau fixe → même rendu SSR (Node) et client (navigateur)
+  return d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" });
 }
 
 export function formatMoney(amount: number) {

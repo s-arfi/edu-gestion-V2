@@ -127,12 +127,14 @@ export default async function CommunicationPage({
             <Badge tone={isSmtpConfigured() ? "success" : "warning"}>
               SMTP {isSmtpConfigured() ? "OK" : "non configuré"}
             </Badge>
-            <Badge tone={isWhatsAppConfigured() ? "success" : "warning"}>
-              WhatsApp {isWhatsAppConfigured() ? "OK" : "non configuré"}
+            <Badge tone={isWhatsAppConfigured() ? "success" : "info"}>
+              WhatsApp {isWhatsAppConfigured() ? "OK" : "optionnel"}
             </Badge>
           </div>
           <p className="mt-2 text-xs text-[#4b6485]">
-            Sans credentials, les envois restent en échec / pending config — jamais simulés en succès.
+            SMTP requis pour l&apos;e-mail. WhatsApp est optionnel : renseigner
+            WHATSAPP_TOKEN et WHATSAPP_PHONE_NUMBER_ID dans .env. Sans tokens, un
+            envoi WhatsApp reste en PENDING_CONFIG (relançable depuis l&apos;historique).
           </p>
         </Card>
       </div>

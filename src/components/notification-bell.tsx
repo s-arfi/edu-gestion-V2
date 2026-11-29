@@ -20,18 +20,12 @@ export type NotificationData = {
 
 function formatNotificationTime(dateVal: string | Date): string {
   const d = new Date(dateVal);
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-  const diffMin = Math.floor(diffMs / (1000 * 60));
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffMin < 1) return "À l'instant";
-  if (diffMin < 60) return `Il y a ${diffMin} min`;
-  if (diffHours < 24) return `Il y a ${diffHours} h`;
-  if (diffDays === 1) return "Hier";
-  if (diffDays < 7) return `Il y a ${diffDays} jours`;
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  // Absolute date only — relative "Il y a X min" differs SSR vs client clock
+  return d.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "short",
+    timeZone: "Europe/Paris",
+  });
 }
 
 function getNotificationIcon(type: string) {

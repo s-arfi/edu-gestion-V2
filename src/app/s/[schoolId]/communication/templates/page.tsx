@@ -163,8 +163,9 @@ export default async function CommunicationTemplatesPage({
                   name="body"
                   required
                   rows={5}
-                  defaultValue={t.body}
+                  defaultValue={t.body.replace(/\r\n/g, "\n")}
                   className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm"
+                  suppressHydrationWarning
                 />
               </Field>
               <Field label="Template WhatsApp Meta">

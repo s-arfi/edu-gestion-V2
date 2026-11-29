@@ -24,15 +24,20 @@ Ouvrir [http://localhost:3000](http://localhost:3000).
 
 Documentation Communication : [`docs/COMMUNICATION.md`](docs/COMMUNICATION.md).
 
-## Comptes démo
+## Comptes démo (HEC — base marocaine)
+
+École : **HEC** (`slug=hec`). Seed : `npm run db:seed` (import `prisma/data/hec-ma.json`).
 
 | Rôle        | Email                     | Mot de passe |
 |-------------|---------------------------|--------------|
-| SuperAdmin  | admin@school.app          | admin123     |
-| Directeur   | directeur@ecole-demo.fr   | demo123      |
-| Enseignant  | prof@ecole-demo.fr        | demo123      |
-| Parent      | parent@ecole-demo.fr      | demo123      |
-| Étudiant    | eleve@ecole-demo.fr       | demo123      |
+| SuperAdmin  | superadmin@univ-demo.ma   | demo123      |
+| Directeur   | directeur@univ-demo.ma    | demo123      |
+| Admin       | admin@univ-demo.ma        | demo123      |
+| Enseignant  | prof@univ-demo.ma         | demo123      |
+| Parent      | parent@univ-demo.ma       | demo123      |
+| Étudiant    | etudiant@univ-demo.ma     | demo123      |
+
+Données : 484 étudiants, 40 enseignants, 17 groupes, 152 matières, 160 créneaux EDT.
 
 ## Modules
 
@@ -52,7 +57,7 @@ Anciennes migrations SQLite archivées dans `prisma/migrations_sqlite_archive/`.
 
 ## Espace professeur
 
-Connexion : `prof@ecole-demo.fr` / `demo123` (données de démonstration).
+Connexion : `prof@univ-demo.ma` / `demo123` (données de démonstration).
 
 - `/s/[schoolId]/teacher` : tableau de bord, étudiants uniques et suivi des séances.
 - `/s/[schoolId]/teacher/calendar` : vues mois, semaine, jour et agenda ; appel par créneau.

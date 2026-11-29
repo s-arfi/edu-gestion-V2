@@ -29,7 +29,8 @@ function revalidateComms(schoolId: string) {
 
 export async function ensureCommsTemplatesAction(schoolId: string) {
   await requireSchoolAccess(schoolId, [...ADMIN_ROLES]);
-  await ensureDefaultTemplates(schoolId);
+  // Réinstaller = écraser les 6 clés défaut avec le contenu seed
+  await ensureDefaultTemplates(schoolId, { reset: true });
   revalidateComms(schoolId);
 }
 

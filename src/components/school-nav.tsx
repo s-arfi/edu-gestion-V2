@@ -141,6 +141,7 @@ export function SchoolNav({
   const [open, setOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [navReady, setNavReady] = useState(false);
 
   useEffect(() => {
     setOpen(false);
@@ -153,18 +154,23 @@ export function SchoolNav({
     };
   }, [open]);
 
+  // localStorage after mount only — keeps SSR/CSR first paint identical
   useEffect(() => {
     try {
       const storedFav = localStorage.getItem(favoritesKey(schoolId));
       const storedCollapsed = localStorage.getItem(collapsedKey(schoolId));
       if (storedFav) setFavorites(JSON.parse(storedFav) as string[]);
-      if (storedCollapsed) setCollapsed(JSON.parse(storedCollapsed) as Record<string, boolean>);
+      if (storedCollapsed) {
+        setCollapsed(JSON.parse(storedCollapsed) as Record<string, boolean>);
+      }
     } catch {
       // ignore storage errors
     }
+    setNavReady(true);
   }, [schoolId]);
 
   useEffect(() => {
+    if (!navReady) return;
     setCollapsed((prev) => {
       const next = { ...prev };
       for (const section of sections) {
@@ -175,7 +181,7 @@ export function SchoolNav({
       }
       return next;
     });
-  }, [pathname, schoolId, sections]);
+  }, [pathname, schoolId, sections, navReady]);
 
   const allItems = useMemo(() => {
     const fromSections = sections.flatMap((section) => section.items);
