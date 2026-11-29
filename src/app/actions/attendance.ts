@@ -9,6 +9,11 @@ import { saveSecureJustificatif } from "@/lib/storage";
 import { fullName } from "@/lib/utils";
 import { assertClassAttendanceEditable } from "@/lib/attendance-lock";
 import { refreshAttendanceEvents } from "@/lib/attendance-events";
+import {
+  maybeNotifyAbsenceThreshold,
+  onAbsenceRecorded,
+  onJustificatifPendingOrMissing,
+} from "@/lib/comms/automation";
 
 export async function correctAttendanceAction(schoolId: string, attendanceId: string, form: FormData) {
   const { user } = await requireSchoolAccess(schoolId, ["SCHOOL_ADMIN"]);
@@ -85,7 +90,7 @@ export async function saveAttendanceAction(
     const reason = String(formData.get(`reason_${studentId}`) || "").trim();
     if (!Object.values(AttendanceStatus).includes(status)) throw new Error("Statut invalide.");
 
-    await prisma.$transaction(async tx => {
+    const attendance = await prisma.$transaction(async tx => {
       const where = { studentId_date_classId: { studentId, date, classId } };
       const before = await tx.attendance.findUnique({ where });
       const saved = await tx.attendance.upsert({
@@ -119,6 +124,7 @@ export async function saveAttendanceAction(
         } });
       }
       await refreshAttendanceEvents(tx, schoolId, studentId, date);
+      return saved;
     });
 
     if (status === "ABSENT" || status === "LATE") {
@@ -146,6 +152,14 @@ export async function saveAttendanceAction(
             status === "ABSENT" ? "absent(e)" : "en retard"
           } le ${date.toLocaleDateString("fr-FR")}.`,
           link: `/s/${schoolId}/parent`,
+        });
+
+        await onAbsenceRecorded({
+          schoolId,
+          studentId,
+          attendanceId: attendance.id,
+          date,
+          status,
         });
       }
     }
@@ -264,6 +278,14 @@ export async function justifyAttendanceAction(
     return row;
   });
 
+  await onJustificatifPendingOrMissing({
+    schoolId,
+    studentId: updated.studentId,
+    attendanceId,
+    date: updated.date,
+    kind: "EN_ATTENTE",
+  });
+
   revalidatePath(`/s/${schoolId}/attendance`);
   revalidatePath(`/s/${schoolId}/parent`);
   revalidatePath(`/s/${schoolId}/parent/attendance`);
@@ -374,6 +396,22 @@ export async function reviewAttendanceJustificationAction(
     message: isApproved ? "La scolarité a accepté le justificatif." : `Motif du refus : ${rejectionReason}`,
     link: `/s/${schoolId}/parent/attendance`,
   });
+
+  if (isApproved) {
+    await maybeNotifyAbsenceThreshold({
+      schoolId,
+      studentId: attendance.studentId,
+      attendanceId,
+    });
+  } else {
+    await onJustificatifPendingOrMissing({
+      schoolId,
+      studentId: attendance.studentId,
+      attendanceId,
+      date: attendance.date,
+      kind: "MANQUANT",
+    });
+  }
 
   revalidatePath(`/s/${schoolId}/attendance`);
   revalidatePath(`/s/${schoolId}/parent`);

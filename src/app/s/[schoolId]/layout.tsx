@@ -143,6 +143,7 @@ export default async function SchoolLayout({
         title: "D. GESTION ADMINISTRATIVE",
         items: [
           { href: `${base}/communication`, label: "Communication" },
+          { href: `${base}/tracks`, label: "Filières" },
           { href: `${base}/documents`, label: "Documents" },
           { href: `${base}/library`, label: "Bibliothèque" },
         ],
