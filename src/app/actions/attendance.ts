@@ -6,15 +6,50 @@ import { prisma } from "@/lib/prisma";
 import { requireSchoolAccess } from "@/lib/auth";
 import { notifyParentsOfStudent, notifyUser } from "@/lib/notifications";
 import { saveSecureJustificatif } from "@/lib/storage";
-import { logAuditEvent } from "@/lib/audit";
 import { fullName } from "@/lib/utils";
 import { assertClassAttendanceEditable } from "@/lib/attendance-lock";
+import { refreshAttendanceEvents } from "@/lib/attendance-events";
+
+export async function correctAttendanceAction(schoolId: string, attendanceId: string, form: FormData) {
+  const { user } = await requireSchoolAccess(schoolId, ["SCHOOL_ADMIN"]);
+  const status = String(form.get("status")) as AttendanceStatus;
+  const reason = String(form.get("reason") ?? "").trim();
+  if (!Object.values(AttendanceStatus).includes(status) || !reason || reason.length > 500) {
+    throw new Error("Statut ou motif de correction invalide.");
+  }
+  await prisma.$transaction(async tx => {
+    const before = await tx.attendance.findUnique({ where: { id: attendanceId, schoolId } });
+    if (!before) throw new Error("Présence introuvable.");
+    await tx.attendance.update({
+      where: { id: before.id },
+      data: {
+        status,
+        reason,
+        justified: status === "EXCUSED",
+        justificationStatus: status === "EXCUSED" ? "JUSTIFIE_VALIDE" : "NON_JUSTIFIE",
+        rejectionReason: null,
+        reviewedAt: new Date(),
+        reviewedById: user.id,
+      },
+    });
+    await tx.auditLog.create({
+      data: {
+        schoolId, userId: user.id, userName: fullName(user.firstName, user.lastName),
+        userRole: "SCHOOL_ADMIN", action: "ATTENDANCE_CORRECTION", resourceType: "ATTENDANCE",
+        resourceId: attendanceId,
+        details: JSON.stringify({ before, after: { status, reason } }),
+      },
+    });
+    await refreshAttendanceEvents(tx, schoolId, before.studentId, before.date);
+  });
+  revalidatePath(`/s/${schoolId}`, "layout");
+}
 
 export async function saveAttendanceAction(
   schoolId: string,
   formData: FormData
 ) {
-  const { user } = await requireSchoolAccess(schoolId, [
+  const { user, role } = await requireSchoolAccess(schoolId, [
     "SCHOOL_ADMIN",
     "TEACHER",
   ]);
@@ -32,33 +67,58 @@ export async function saveAttendanceAction(
   });
 
   const studentIds = formData.getAll("studentId").map(String);
+  const enrollments = await prisma.enrollment.findMany({
+    where: {
+      schoolId, classId, academicYear: { isCurrent: true },
+      studentId: { in: studentIds },
+      ...(role === "TEACHER" ? { class: { scheduleEntries: { some: { teacherId: teacher?.id ?? "" } } } } : {}),
+    },
+    select: { studentId: true },
+  });
+  const allowedStudents = new Set(enrollments.map(enrollment => enrollment.studentId));
+  if (studentIds.some(id => !allowedStudents.has(id))) throw new Error("Élève ou classe inaccessible.");
 
   for (const studentId of studentIds) {
     const status = String(
       formData.get(`status_${studentId}`) || "PRESENT"
     ) as AttendanceStatus;
     const reason = String(formData.get(`reason_${studentId}`) || "").trim();
+    if (!Object.values(AttendanceStatus).includes(status)) throw new Error("Statut invalide.");
 
-    await prisma.attendance.upsert({
-      where: {
-        studentId_date_classId: { studentId, date, classId },
-      },
-      create: {
-        schoolId,
-        studentId,
-        classId,
-        teacherId: teacher?.id,
-        date,
-        status,
-        reason: reason || null,
-        justified: status === "EXCUSED",
-      },
-      update: {
-        status,
-        reason: reason || null,
-        justified: status === "EXCUSED",
-        teacherId: teacher?.id ?? undefined,
-      },
+    await prisma.$transaction(async tx => {
+      const where = { studentId_date_classId: { studentId, date, classId } };
+      const before = await tx.attendance.findUnique({ where });
+      const saved = await tx.attendance.upsert({
+        where,
+        create: {
+          schoolId,
+          studentId,
+          classId,
+          teacherId: teacher?.id,
+          date,
+          status,
+          reason: reason || null,
+          justified: status === "EXCUSED",
+        },
+        update: {
+          status,
+          reason: reason || null,
+          justified: status === "EXCUSED",
+          teacherId: teacher?.id ?? undefined,
+          ...(before?.status !== status ? {
+            justificationStatus: status === "EXCUSED" ? "JUSTIFIE_VALIDE" : "NON_JUSTIFIE",
+          } : {}),
+        },
+      });
+      if (!before || before.status !== saved.status || before.reason !== saved.reason) {
+        await tx.auditLog.create({ data: {
+          schoolId, userId: user.id, userName: fullName(user.firstName, user.lastName),
+          userRole: role, action: "ATTENDANCE_SAVED", resourceType: "ATTENDANCE",
+          resourceId: saved.id,
+          details: JSON.stringify({ before: before && { status: before.status, reason: before.reason }, after: { status, reason } }),
+        } });
+      }
+      await refreshAttendanceEvents(tx, schoolId, studentId, date);
     });
 
     if (status === "ABSENT" || status === "LATE") {
@@ -103,25 +163,37 @@ export async function justifyAttendanceAction(
   attendanceId: string,
   formData: FormData
 ) {
-  const { user } = await requireSchoolAccess(schoolId, [
+  const { user, role } = await requireSchoolAccess(schoolId, [
     "SCHOOL_ADMIN",
     "PARENT",
+    "STUDENT",
   ]);
 
   const existing = await prisma.attendance.findUnique({
     where: { id: attendanceId },
+    include: { student: { include: { parentLinks: { include: { parent: true } } } } },
   });
   if (!existing || existing.schoolId !== schoolId) {
     return { success: false, error: "Absence introuvable." };
   }
 
-  await assertClassAttendanceEditable(schoolId, existing.classId, existing.date);
+  const allowed = role === "SCHOOL_ADMIN" ||
+    (role === "STUDENT" && existing.student.userId === user.id) ||
+    (role === "PARENT" && existing.student.parentLinks.some(
+      link => link.parent.schoolId === schoolId && link.parent.userId === user.id,
+    ));
+  if (!allowed || existing.status !== "ABSENT" || existing.justified) {
+    return { success: false, error: "Absence introuvable ou non admissible au dépôt." };
+  }
 
   const reasonType = String(
     formData.get("reasonType") || formData.get("reason") || "Certificat médical"
   ).trim();
   const comment = String(formData.get("comment") || "").trim();
   const file = formData.get("certificateFile") as File | null;
+  if (!reasonType || reasonType.length > 120 || comment.length > 1000) {
+    return { success: false, error: "Motif ou commentaire invalide." };
+  }
 
   let storedFilePath: string | null = null;
   let fileDisplayName: string | null = null;
@@ -153,33 +225,48 @@ export async function justifyAttendanceAction(
   }
 
   // Machine à états stricte : transition vers EN_ATTENTE_VALIDATION
-  const updated = await prisma.attendance.update({
-    where: { id: attendanceId },
-    data: {
-      justified: false, // Reste non justifiée tant que l'administration n'a pas validé
-      justificationStatus: "EN_ATTENTE_VALIDATION",
-      justificationFile: storedFilePath,
-      justificationType: reasonType,
-      justificationComment: comment || null,
-      reason: `${finalReason} - En attente de validation`,
-    },
-    include: { student: true },
-  });
-
-  // Journalisation Audit Log
-  await logAuditEvent({
-    schoolId,
-    userId: user.id,
-    userName: fullName(user.firstName, user.lastName),
-    userRole: user.globalRole === "SUPER_ADMIN" ? "SUPER_ADMIN" : "PARENT",
-    action: "JUSTIFICATIF_UPLOAD",
-    resourceType: "ATTENDANCE",
-    resourceId: attendanceId,
-    details: `Dépôt justificatif: ${reasonType} ${fileDisplayName ? `(${fileDisplayName})` : ""}`,
+  const updated = await prisma.$transaction(async tx => {
+    const row = await tx.attendance.update({
+      where: {
+        id: attendanceId, schoolId, status: "ABSENT", justified: false,
+        justificationStatus: existing.justificationStatus, reviewedAt: existing.reviewedAt,
+        justificationFile: existing.justificationFile,
+      },
+      data: {
+        justified: false, // Reste non justifiée tant que l'administration n'a pas validé
+        justificationStatus: "EN_ATTENTE_VALIDATION",
+        justificationFile: storedFilePath,
+        justificationType: reasonType,
+        justificationComment: comment || null,
+        rejectionReason: null,
+        reviewedAt: null,
+        reviewedById: null,
+        reason: `${finalReason} - En attente de validation`,
+      },
+    });
+    await tx.auditLog.create({ data: {
+      schoolId, userId: user.id, userName: fullName(user.firstName, user.lastName),
+      userRole: user.globalRole === "SUPER_ADMIN" ? "SUPER_ADMIN" : role,
+      action: "JUSTIFICATIF_UPLOAD", resourceType: "ATTENDANCE", resourceId: attendanceId,
+      details: JSON.stringify({ reasonType, comment, fileDisplayName, file: storedFilePath }),
+    } });
+    const administrators = await tx.membership.findMany({
+      where: { schoolId, role: "SCHOOL_ADMIN" },
+      select: { userId: true },
+    });
+    await tx.notification.createMany({ data: administrators.map(({ userId }) => ({
+      schoolId, userId, type: "ATTENDANCE",
+      title: "Justificatif d’absence déposé",
+      message: `Un justificatif est en attente pour ${fullName(existing.student.firstName, existing.student.lastName)}.`,
+      link: `/s/${schoolId}/attendance`,
+    })) });
+    await refreshAttendanceEvents(tx, schoolId, row.studentId, row.date);
+    return row;
   });
 
   revalidatePath(`/s/${schoolId}/attendance`);
   revalidatePath(`/s/${schoolId}/parent`);
+  revalidatePath(`/s/${schoolId}/parent/attendance`);
   revalidatePath(`/s/${schoolId}/student/attendance`);
   revalidatePath(`/s/${schoolId}/student`);
 
@@ -207,33 +294,60 @@ export async function reviewAttendanceJustificationAction(
     include: { student: true },
   });
 
-  if (!attendance) return { success: false, error: "Absence introuvable" };
+  if (!attendance || attendance.schoolId !== schoolId ||
+      !["ABSENT", "EXCUSED"].includes(attendance.status) ||
+      !["EN_ATTENTE_VALIDATION", "JUSTIFIE_VALIDE", "JUSTIFIE_REFUSE"].includes(attendance.justificationStatus)) {
+    return { success: false, error: "Justificatif introuvable" };
+  }
+  if (!["APPROVE", "REJECT"].includes(decision) || (!isApproved && !rejectionReason?.trim())) {
+    return { success: false, error: "Une décision valide et un motif en cas de refus sont requis." };
+  }
+  if (attendance.justificationStatus === updatedStatus &&
+      (isApproved || attendance.rejectionReason === rejectionReason)) {
+    return { success: true, justificationStatus: updatedStatus };
+  }
 
-  await prisma.attendance.update({
-    where: { id: attendanceId },
-    data: {
-      justified: isApproved,
-      status: isApproved ? "EXCUSED" : "ABSENT",
-      justificationStatus: updatedStatus,
-      rejectionReason: isApproved ? null : (rejectionReason || "Justificatif non recevable"),
-      reviewedAt: new Date(),
-      reviewedById: user.id,
-      reason: isApproved
-        ? `${attendance.justificationType || "Certificat"} - Validé par la scolarité`
-        : `Refusé : ${rejectionReason || "Justificatif non recevable"}`,
-    },
-  });
-
-  // Journalisation Audit Log
-  await logAuditEvent({
-    schoolId,
-    userId: user.id,
-    userName: fullName(user.firstName, user.lastName),
-    userRole: "SCHOOL_ADMIN",
-    action: "JUSTIFICATIF_REVIEW",
-    resourceType: "ATTENDANCE",
-    resourceId: attendanceId,
-    details: `Décision: ${decision} (${isApproved ? "Validé" : rejectionReason || "Refusé"})`,
+  await prisma.$transaction(async tx => {
+    const reviewedAt = new Date();
+    await tx.attendance.update({
+      where: {
+        id: attendanceId, schoolId, justificationStatus: attendance.justificationStatus,
+        reviewedAt: attendance.reviewedAt, justificationFile: attendance.justificationFile,
+      },
+      data: {
+        justified: isApproved,
+        status: isApproved ? "EXCUSED" : "ABSENT",
+        justificationStatus: updatedStatus,
+        rejectionReason: isApproved ? null : (rejectionReason || "Justificatif non recevable"),
+        reviewedAt,
+        reviewedById: user.id,
+        reason: isApproved
+          ? `${attendance.justificationType || "Certificat"} - Validé par la scolarité`
+          : `Refusé : ${rejectionReason || "Justificatif non recevable"}`,
+      },
+    });
+    const audit = await tx.auditLog.create({ data: {
+      schoolId, userId: user.id, userName: fullName(user.firstName, user.lastName),
+      userRole: "SCHOOL_ADMIN", action: "JUSTIFICATIF_REVIEW", resourceType: "ATTENDANCE",
+      resourceId: attendanceId,
+      details: JSON.stringify({
+        previousStatus: attendance.justificationStatus, status: updatedStatus,
+        rejectionReason: isApproved ? null : rejectionReason,
+      }),
+    } });
+    const day = new Date(attendance.date.toISOString().slice(0, 10));
+    const year = await tx.academicYear.findFirst({
+      where: { schoolId, startDate: { lte: day }, endDate: { gte: day } },
+      orderBy: [{ isCurrent: "desc" }, { startDate: "desc" }],
+    });
+    if (year) await tx.attendanceEvent.create({ data: {
+      schoolId, academicYearId: year.id, studentId: attendance.studentId,
+      key: `justification:${attendanceId}:${audit.id}`,
+      type: isApproved ? "JUSTIFICATION_APPROVED" : "JUSTIFICATION_REJECTED",
+      label: isApproved ? "Justificatif accepté" : "Justificatif refusé",
+      occurredAt: reviewedAt,
+    } });
+    await refreshAttendanceEvents(tx, schoolId, attendance.studentId, attendance.date);
   });
 
   // Notification à l'élève
@@ -252,8 +366,18 @@ export async function reviewAttendanceJustificationAction(
     });
   }
 
+  await notifyParentsOfStudent({
+    schoolId,
+    studentId: attendance.studentId,
+    type: "ATTENDANCE",
+    title: isApproved ? "Justificatif accepté" : "Justificatif refusé",
+    message: isApproved ? "La scolarité a accepté le justificatif." : `Motif du refus : ${rejectionReason}`,
+    link: `/s/${schoolId}/parent/attendance`,
+  });
+
   revalidatePath(`/s/${schoolId}/attendance`);
   revalidatePath(`/s/${schoolId}/parent`);
+  revalidatePath(`/s/${schoolId}/parent/attendance`);
   revalidatePath(`/s/${schoolId}/student/attendance`);
   revalidatePath(`/s/${schoolId}/student`);
 

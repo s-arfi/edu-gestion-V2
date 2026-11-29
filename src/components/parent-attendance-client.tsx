@@ -2,7 +2,7 @@
 
 import { useState, useTransition, useRef } from "react";
 import { Badge, Button, Card, Table, Td, Th } from "@/components/ui";
-import { formatDate, fullName } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import {
   parentJustifyAttendanceAction,
   parentDeclareFutureAbsenceAction,
@@ -22,7 +22,7 @@ export interface ParentAttendanceItem {
   justificationStatus: string;
   justificationType?: string | null;
   justificationComment?: string | null;
-  justificationFile?: string | null;
+  hasFile?: boolean;
   rejectionReason?: string | null;
 }
 
@@ -287,7 +287,7 @@ export function ParentAttendanceClient({
                     justificationStatus: "EN_ATTENTE_VALIDATION",
                     justificationType: reasonType,
                     justificationComment: comment || null,
-                    justificationFile: file ? file.name : r.justificationFile,
+                    hasFile: res.hasFile,
                     reason: `${reasonType}${comment ? ` : ${comment}` : ""} (En attente de validation scolarité)`,
                   }
                 : r
@@ -489,7 +489,7 @@ export function ParentAttendanceClient({
               Aucune absence dans cette catégorie.
             </p>
             <p className="mt-1 text-xs text-[#64748b]">
-              L'assiduité est parfaitement à jour pour les filtres sélectionnés.
+              L’assiduité est parfaitement à jour pour les filtres sélectionnés.
             </p>
           </div>
         ) : (
@@ -571,7 +571,6 @@ export function ParentAttendanceClient({
                             </span>
                             <p className="text-xs text-[#4b6485] truncate">
                               {a.justificationType || "Justificatif déposé"}
-                              {a.justificationFile ? ` (${a.justificationFile})` : ""}
                             </p>
                           </div>
                         ) : isRejected ? (
@@ -593,6 +592,9 @@ export function ParentAttendanceClient({
                             </p>
                           </div>
                         )}
+                        {a.hasFile && <a className="text-xs font-semibold underline" href={`/api/s/${schoolId}/attendance/${a.id}/file`}>
+                          Voir la pièce
+                        </a>}
                       </Td>
                       <Td className="text-right whitespace-nowrap">
                         {!isJustified ? (
@@ -655,7 +657,7 @@ export function ParentAttendanceClient({
             <form onSubmit={handleSubmitJustification} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#4b6485] mb-1.5">
-                  Motif de l'absence *
+                  Motif de l’absence *
                 </label>
                 <select
                   value={reasonType}
@@ -667,7 +669,7 @@ export function ParentAttendanceClient({
                   <option value="Rendez-vous médical">Rendez-vous médical spécialiste</option>
                   <option value="Raison familiale impérieuse">Raison familiale impérieuse</option>
                   <option value="Événement imprévu / Transport"> Événement imprévu / Problème de transport</option>
-                  <option value="Mot d'absence des parents"> Mot d'absence des parents</option>
+                  <option value="Mot d'absence des parents">Mot d’absence des parents</option>
                   <option value="Autre motif">Autre motif légitime</option>
                 </select>
               </div>
@@ -838,7 +840,7 @@ export function ParentAttendanceClient({
                   Signaler une absence à venir
                 </h3>
                 <p className="text-xs text-[#4b6485]">
-                  Prévenez le secrétariat et les enseignants à l'avance
+                  Prévenez le secrétariat et les enseignants à l’avance
                 </p>
               </div>
               <button
@@ -877,7 +879,7 @@ export function ParentAttendanceClient({
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#4b6485] mb-1.5">
-                  Date de l'absence prévue *
+                  Date de l’absence prévue *
                 </label>
                 <input
                   type="date"
