@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: edu_gestion_pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: edu
+      POSTGRES_PASSWORD: edu
+      POSTGRES_DB: edu_gestion
+    ports:
+      # 5432 often taken by other local stacks — use 5433
+      - "5433:5432"
+    volumes:
+      - edu_gestion_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edu -d edu_gestion"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  edu_gestion_pgdata:

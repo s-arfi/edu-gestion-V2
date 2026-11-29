@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -51,6 +51,31 @@ enum NotificationType {
   GENERAL
 }
 
+enum CommsChannel {
+  EMAIL
+  WHATSAPP
+  IN_APP
+  MULTI
+}
+
+enum CommsDeliveryStatus {
+  PENDING
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  SKIPPED
+  PENDING_CONFIG
+}
+
+enum OutboundJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -68,6 +93,7 @@ model User {
   studentProfile   Student?
   notifications    Notification[]
   createdGrades    Grade[]        @relation("GradeCreatedBy")
+  communicationCampaigns CommunicationCampaign[] @relation("CampaignCreatedBy")
 }
 
 model Session {
@@ -120,6 +146,11 @@ model School {
   courseMaterials   CourseMaterial[]
   expenses          Expense[]
   discountRequests  DiscountRequest[]
+  tracks            Track[]
+  messageTemplates  MessageTemplate[]
+  communicationCampaigns CommunicationCampaign[]
+  communicationLogs CommunicationLog[]
+  outboundMessageJobs OutboundMessageJob[]
 }
 
 model Membership {
@@ -172,15 +203,31 @@ model Term {
   @@unique([academicYearId, order])
 }
 
+model Track {
+  id        String   @id @default(cuid())
+  schoolId  String
+  name      String
+  code      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  school  School  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classes Class[]
+
+  @@unique([schoolId, name])
+}
+
 model Class {
   id        String   @id @default(cuid())
   schoolId  String
+  trackId   String?
   name      String
   level     String?
   capacity  Int?
   createdAt DateTime @default(now())
 
   school             School              @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  track              Track?              @relation(fields: [trackId], references: [id], onDelete: SetNull)
   enrollments        Enrollment[]
   teacherAssignments TeacherAssignment[]
   scheduleEntries    ScheduleEntry[]
@@ -190,6 +237,7 @@ model Class {
   courseMaterials    CourseMaterial[]
 
   @@unique([schoolId, name])
+  @@index([schoolId, trackId])
 }
 
 model Subject {
@@ -226,6 +274,9 @@ model Student {
   address     String?
   matricule   String?
   active      Boolean  @default(true)
+  commsOptOut Boolean  @default(false)
+  phoneInvalid Boolean @default(false)
+  examBlocked Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -240,6 +291,7 @@ model Student {
   administrativeRequests AdministrativeRequest[]
   homeworkSubmissions    HomeworkSubmission[]
   discountRequests       DiscountRequest[]
+  communicationLogs      CommunicationLog[]
 
   @@unique([schoolId, matricule])
 }
@@ -267,18 +319,22 @@ model Teacher {
 }
 
 model Parent {
-  id        String   @id @default(cuid())
-  schoolId  String
-  userId    String?  @unique
-  firstName String
-  lastName  String
-  email     String?
-  phone     String?
-  createdAt DateTime @default(now())
+  id            String   @id @default(cuid())
+  schoolId      String
+  userId        String?  @unique
+  firstName     String
+  lastName      String
+  email         String?
+  phone         String?
+  commsOptOut   Boolean  @default(false)
+  phoneInvalid  Boolean  @default(false)
+  whatsappOptIn Boolean  @default(true)
+  createdAt     DateTime @default(now())
 
   school   School          @relation(fields: [schoolId], references: [id], onDelete: Cascade)
   user     User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
   children ParentStudent[]
+  communicationLogs CommunicationLog[]
 }
 
 model ParentStudent {
@@ -775,5 +831,105 @@ model HomeworkSubmission {
   @@index([studentId])
 }
 
+model MessageTemplate {
+  id                   String       @id @default(cuid())
+  schoolId             String
+  key                  String
+  name                 String
+  channel              CommsChannel @default(MULTI)
+  subject              String?
+  body                 String
+  whatsappTemplateName String?
+  active               Boolean      @default(true)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  school              School                  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  communicationLogs   CommunicationLog[]
+  communicationCampaigns CommunicationCampaign[]
+
+  @@unique([schoolId, key])
+  @@index([schoolId, active])
+}
+
+model CommunicationCampaign {
+  id             String       @id @default(cuid())
+  schoolId       String
+  createdById    String?
+  templateId     String?
+  channel        CommsChannel
+  subject        String?
+  body           String
+  audienceJson   String
+  recipientCount Int          @default(0)
+  status         String       @default("QUEUED")
+  createdAt      DateTime     @default(now())
+  completedAt    DateTime?
+
+  school    School           @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  createdBy User?            @relation("CampaignCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  template  MessageTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  logs      CommunicationLog[]
+  jobs      OutboundMessageJob[]
+
+  @@index([schoolId, createdAt])
+}
+
+model CommunicationLog {
+  id              String              @id @default(cuid())
+  schoolId        String
+  campaignId      String?
+  templateId      String?
+  studentId       String?
+  parentId        String?
+  channel         CommsChannel
+  recipientType   String
+  recipientName   String
+  recipientAddress String
+  subject         String?
+  body            String
+  status          CommsDeliveryStatus @default(PENDING)
+  error           String?
+  idempotencyKey  String
+  providerMessageId String?
+  sentAt          DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  school   School                  @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campaign CommunicationCampaign?  @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  template MessageTemplate?        @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  student  Student?                @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  parent   Parent?                 @relation(fields: [parentId], references: [id], onDelete: SetNull)
+  jobs     OutboundMessageJob[]
+
+  @@unique([schoolId, idempotencyKey])
+  @@index([schoolId, status])
+  @@index([schoolId, createdAt])
+  @@index([schoolId, channel])
+}
+
+model OutboundMessageJob {
+  id           String            @id @default(cuid())
+  schoolId     String
+  campaignId   String?
+  logId        String?
+  payloadJson  String
+  status       OutboundJobStatus @default(PENDING)
+  attempts     Int               @default(0)
+  maxAttempts  Int               @default(5)
+  runAt        DateTime          @default(now())
+  lockedAt     DateTime?
+  lastError    String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  school   School                 @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  campaign CommunicationCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  log      CommunicationLog?      @relation(fields: [logId], references: [id], onDelete: SetNull)
+
+  @@index([status, runAt])
+  @@index([schoolId, status])
+}
 
 

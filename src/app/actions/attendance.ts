@@ -9,6 +9,11 @@ import { saveSecureJustificatif } from "@/lib/storage";
 import { logAuditEvent } from "@/lib/audit";
 import { fullName } from "@/lib/utils";
 import { assertClassAttendanceEditable } from "@/lib/attendance-lock";
+import {
+  maybeNotifyAbsenceThreshold,
+  onAbsenceRecorded,
+  onJustificatifPendingOrMissing,
+} from "@/lib/comms/automation";
 
 export async function saveAttendanceAction(
   schoolId: string,
@@ -39,7 +44,7 @@ export async function saveAttendanceAction(
     ) as AttendanceStatus;
     const reason = String(formData.get(`reason_${studentId}`) || "").trim();
 
-    await prisma.attendance.upsert({
+    const attendance = await prisma.attendance.upsert({
       where: {
         studentId_date_classId: { studentId, date, classId },
       },
@@ -86,6 +91,14 @@ export async function saveAttendanceAction(
             status === "ABSENT" ? "absent(e)" : "en retard"
           } le ${date.toLocaleDateString("fr-FR")}.`,
           link: `/s/${schoolId}/parent`,
+        });
+
+        await onAbsenceRecorded({
+          schoolId,
+          studentId,
+          attendanceId: attendance.id,
+          date,
+          status,
         });
       }
     }
@@ -178,6 +191,14 @@ export async function justifyAttendanceAction(
     details: `Dépôt justificatif: ${reasonType} ${fileDisplayName ? `(${fileDisplayName})` : ""}`,
   });
 
+  await onJustificatifPendingOrMissing({
+    schoolId,
+    studentId: updated.studentId,
+    attendanceId,
+    date: updated.date,
+    kind: "EN_ATTENTE",
+  });
+
   revalidatePath(`/s/${schoolId}/attendance`);
   revalidatePath(`/s/${schoolId}/parent`);
   revalidatePath(`/s/${schoolId}/student/attendance`);
@@ -249,6 +270,22 @@ export async function reviewAttendanceJustificationAction(
           : `Votre justificatif a été refusé : ${rejectionReason || "Pièce non conforme"}. Merci de fournir un document valide.`,
         link: `/s/${schoolId}/student/attendance`,
       },
+    });
+  }
+
+  if (isApproved) {
+    await maybeNotifyAbsenceThreshold({
+      schoolId,
+      studentId: attendance.studentId,
+      attendanceId,
+    });
+  } else {
+    await onJustificatifPendingOrMissing({
+      schoolId,
+      studentId: attendance.studentId,
+      attendanceId,
+      date: attendance.date,
+      kind: "MANQUANT",
     });
   }
 

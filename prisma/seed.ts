@@ -1050,6 +1050,83 @@ async function main() {
     prisma.studentFee.count({ where: { schoolId: school.id } }),
   ]);
 
+  // Filières démo + templates communication
+  const trackSciences = await prisma.track.upsert({
+    where: { schoolId_name: { schoolId: school.id, name: "Sciences" } },
+    update: {},
+    create: { schoolId: school.id, name: "Sciences", code: "SCI" },
+  });
+  const trackEco = await prisma.track.upsert({
+    where: { schoolId_name: { schoolId: school.id, name: "Économie" } },
+    update: {},
+    create: { schoolId: school.id, name: "Économie", code: "ECO" },
+  });
+  const demoClasses = await prisma.class.findMany({
+    where: { schoolId: school.id },
+    orderBy: { name: "asc" },
+    take: 4,
+  });
+  for (let i = 0; i < demoClasses.length; i++) {
+    await prisma.class.update({
+      where: { id: demoClasses[i].id },
+      data: { trackId: i % 2 === 0 ? trackSciences.id : trackEco.id },
+    });
+  }
+
+  const defaultTemplates = [
+    {
+      key: "ABSENCE",
+      name: "Notification d'absence",
+      subject: "Absence signalée — {{nom_etudiant}}",
+      body: "Bonjour {{nom_parent}},\n\nUne absence a été enregistrée pour {{nom_etudiant}} le {{date}} à {{heure}} ({{matiere}}).\n\n— {{nom_etablissement}}",
+    },
+    {
+      key: "ABSENCE_REPETITIVE",
+      name: "Absence répétitive",
+      subject: "Absences répétées — {{nom_etudiant}}",
+      body: "{{nom_etudiant}} cumule des absences successives (dernière le {{date}}). — {{nom_etablissement}}",
+    },
+    {
+      key: "ABSENCE_THRESHOLD",
+      name: "Seuil d'absence (15 %)",
+      subject: "Seuil d'absence atteint — {{nom_etudiant}}",
+      body: "{{nom_etudiant}} a atteint {{taux_absence}} d'absences non justifiées. Examen non autorisé. — {{nom_etablissement}}",
+    },
+    {
+      key: "GRADES_PUBLISHED",
+      name: "Publication des notes",
+      subject: "Notes publiées — {{nom_etudiant}}",
+      body: "Les notes de {{nom_etudiant}} sont disponibles. — {{nom_etablissement}}",
+    },
+    {
+      key: "JUSTIFICATIF_MANQUANT",
+      name: "Justificatif manquant",
+      subject: "Justificatif manquant — {{nom_etudiant}}",
+      body: "Justificatif manquant pour {{nom_etudiant}} le {{date}}. — {{nom_etablissement}}",
+    },
+    {
+      key: "ADMIN_CUSTOM",
+      name: "Notification administrative personnalisée",
+      subject: "Message de {{nom_etablissement}}",
+      body: "Bonjour {{nom_parent}}, concernant {{nom_etudiant}}… — {{nom_etablissement}}",
+    },
+  ];
+  for (const t of defaultTemplates) {
+    await prisma.messageTemplate.upsert({
+      where: { schoolId_key: { schoolId: school.id, key: t.key } },
+      update: {},
+      create: {
+        schoolId: school.id,
+        key: t.key,
+        name: t.name,
+        channel: "MULTI",
+        subject: t.subject,
+        body: t.body,
+        active: true,
+      },
+    });
+  }
+
   console.log("Jeu de données démo chargé");
   console.log(`École Démo : ${students} élèves, ${teachersCount} enseignants, ${grades} notes, ${fees} frais`);
   console.log("SuperAdmin : admin@school.app / admin123");

@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { requireSchoolAccess } from "@/lib/auth";
 import { generateReportCard, PASSING_AVERAGE } from "@/lib/grades";
 import { notifyParentsOfStudent, notifyUser } from "@/lib/notifications";
+import { onGradesPublished } from "@/lib/comms/automation";
 import { fullName } from "@/lib/utils";
 
 async function alertParentsIfBelowAverage(params: {
@@ -197,6 +198,13 @@ export async function publishBulletinAction(
     title: "Bulletin publié",
     message: `Le bulletin ${card.term.name} a été publié.`,
     link: `/s/${schoolId}/parent/bulletins/${card.id}`,
+  });
+
+  await onGradesPublished({
+    schoolId,
+    studentId: card.studentId,
+    termName: card.term.name,
+    resourceId: card.id,
   });
 
   await alertParentsIfBelowAverage({

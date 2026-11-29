@@ -5,19 +5,24 @@ Plateforme multi-écoles pour écoles privées et centres de formation.
 ## Stack
 
 - Next.js 16 (App Router) + TypeScript + Tailwind
-- Prisma + SQLite (local) — interchangeable avec PostgreSQL
+- Prisma + **PostgreSQL** (Docker Compose inclus)
 - Auth par sessions (cookies httpOnly)
+- Communication : SMTP (Nodemailer) + WhatsApp Cloud API + file d'attente DB
 
 ## Démarrage
 
 ```bash
 npm install
-npx prisma migrate dev
+cp .env.example .env
+docker compose up -d
+npx prisma migrate deploy
 npm run db:seed
 npm run dev
 ```
 
 Ouvrir [http://localhost:3000](http://localhost:3000).
+
+Documentation Communication : [`docs/COMMUNICATION.md`](docs/COMMUNICATION.md).
 
 ## Comptes démo
 
@@ -39,18 +44,11 @@ Ouvrir [http://localhost:3000](http://localhost:3000).
 6. **Paiements** — frais scolaires, paiements manuels
 7. **Espace parents** — notes, EDT, absences, soldes, notifications
 
-## Passer à PostgreSQL
+## PostgreSQL
 
-Dans `prisma/schema.prisma` :
+`DATABASE_URL` pointe par défaut sur `localhost:5433` (container `edu_gestion_pg`). Voir `.env.example`.
 
-```prisma
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-```
-
-Puis `DATABASE_URL="postgresql://..."` et `npx prisma migrate dev`.
+Anciennes migrations SQLite archivées dans `prisma/migrations_sqlite_archive/`.
 
 ## Espace professeur
 

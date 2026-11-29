@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireSchoolAccess } from "@/lib/auth";
 import { logAuditEvent } from "@/lib/audit";
 import { notifyParentsOfStudent } from "@/lib/notifications";
+import { onGradesPublished } from "@/lib/comms/automation";
 import { formatMoney, fullName } from "@/lib/utils";
 
 // 1. Signature électronique officielle d'un bulletin par la Direction
@@ -54,6 +55,15 @@ export async function signReportCardAction(
     resourceId: reportCardId,
     details: `Visa et signature électronique du bulletin (${card.term.name}) de l'élève ${fullName(card.student.firstName, card.student.lastName)}.`,
   });
+
+  if (!card.published) {
+    await onGradesPublished({
+      schoolId,
+      studentId: card.studentId,
+      termName: card.term.name,
+      resourceId: reportCardId,
+    });
+  }
 
   revalidatePath(`/s/${schoolId}/director/bulletins`);
   revalidatePath(`/s/${schoolId}/bulletins`);
@@ -118,6 +128,22 @@ export async function bulkSignClassBulletinsAction(
     details: `Signature groupée de ${result.count} bulletins pour la classe ${targetClass.name}.`,
   });
 
+  const term = await prisma.term.findUnique({ where: { id: termId } });
+  const signedCards = await prisma.reportCard.findMany({
+    where: { schoolId, studentId: { in: studentIds }, termId },
+    select: { id: true, studentId: true },
+  });
+  await Promise.all(
+    signedCards.map((c) =>
+      onGradesPublished({
+        schoolId,
+        studentId: c.studentId,
+        termName: term?.name,
+        resourceId: c.id,
+      })
+    )
+  );
+
   revalidatePath(`/s/${schoolId}/director/bulletins`);
   revalidatePath(`/s/${schoolId}/bulletins`);
   revalidatePath(`/s/${schoolId}/parent/bulletins`);
@@ -168,6 +194,21 @@ export async function bulkSignSelectedReportCardsAction(
     resourceId: "MULTIPLE",
     details: `Signature groupée de ${result.count} bulletin(s) sélectionné(s).`,
   });
+
+  const selectedCards = await prisma.reportCard.findMany({
+    where: { schoolId, id: { in: reportCardIds } },
+    include: { term: true },
+  });
+  await Promise.all(
+    selectedCards.map((c) =>
+      onGradesPublished({
+        schoolId,
+        studentId: c.studentId,
+        termName: c.term.name,
+        resourceId: c.id,
+      })
+    )
+  );
 
   revalidatePath(`/s/${schoolId}/director/bulletins`);
   revalidatePath(`/s/${schoolId}/bulletins`);
