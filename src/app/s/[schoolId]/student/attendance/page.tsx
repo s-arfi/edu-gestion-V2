@@ -2,6 +2,9 @@ import { requireSchoolAccess } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getStudentForUser } from "@/lib/student";
 import { EmptyState, PageHeader } from "@/components/ui";
+import { AbsenceSummary } from "@/components/absence-summary";
+import { absenceSummary } from "@/lib/absence-policy";
+import { StudentJustificationForm } from "@/components/student-justification-form";
 import {
   StudentAttendanceTable,
   AttendanceRowItem,
@@ -20,12 +23,16 @@ export default async function StudentAbsencesPage({
     return <EmptyState message="Aucun dossier élève associé." />;
   }
 
-  // Ne récupérer STRICTEMENT QUE les absences (ABSENT ou EXCUSED/justifiées)
+  const year = await prisma.academicYear.findFirst({ where: { schoolId, isCurrent: true } });
+  const alerts = year ? await prisma.attendanceEvent.findMany({
+    where: { schoolId, academicYearId: year.id, studentId: student.id, resolvedAt: null },
+    orderBy: { occurredAt: "desc" },
+  }) : [];
   const absences = await prisma.attendance.findMany({
     where: {
       schoolId,
       studentId: student.id,
-      status: { in: ["ABSENT", "EXCUSED"] },
+      status: { in: ["ABSENT", "EXCUSED", "LATE"] },
     },
     include: {
       subject: true,
@@ -58,13 +65,27 @@ export default async function StudentAbsencesPage({
     };
   });
 
+  const justifiable = formattedAbsences.filter(row => row.status === "ABSENT" && !row.justified &&
+    ["NON_JUSTIFIE", "JUSTIFIE_REFUSE"].includes(row.justificationStatus ?? "")).map(row => ({
+    id: row.id,
+    label: [new Date(row.date).toLocaleDateString("fr-FR", { timeZone: "UTC" }), row.time, row.subjectName]
+      .filter(Boolean).join(" · "),
+    rejectionReason: row.rejectionReason,
+  }));
+
   return (
     <div className="space-y-8">
       <PageHeader
         title="Mes Absences"
-        description="Relevé détaillé de vos absences et retards. Les justificatifs doivent être transmis par vos parents ou représentants légaux depuis leur espace Parent."
+        description="Consultez vos absences, vos retards et le traitement de vos justificatifs."
       />
 
+      {year && <AbsenceSummary alerts={alerts} summary={absenceSummary(absences.filter(
+        row => row.date.toISOString().slice(0, 10) >= year.startDate.toISOString().slice(0, 10) &&
+          row.date.toISOString().slice(0, 10) <= year.endDate.toISOString().slice(0, 10),
+      ))} />}
+
+      <StudentJustificationForm schoolId={schoolId} absences={justifiable} />
       <StudentAttendanceTable
         schoolId={schoolId}
         initialAbsences={formattedAbsences}

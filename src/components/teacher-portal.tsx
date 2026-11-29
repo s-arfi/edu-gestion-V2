@@ -362,7 +362,11 @@ function SessionDialog({ schoolId, entry, date, students, onClose }: { schoolId:
         <h2 id="session-title" className="mt-3 text-2xl font-bold text-[#002b5b]">{entry.subject}</h2>
         <p className="mt-1 text-sm text-[#4b6485]">{format(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · {entry.start}–{entry.end} · {entry.room}</p>
       </div>
-      <Button variant="ghost" aria-label="Fermer" disabled={pending} onClick={onClose}></Button>
+      <Button variant="ghost" aria-label="Fermer" disabled={pending} onClick={onClose}>
+        <svg className="w-5 h-5 stroke-current fill-none" strokeWidth="2" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </Button>
     </div>
     <p className="mb-4 text-sm text-[#4b6485]">{students.length} étudiants · Modifiez chaque statut avant de valider définitivement l’appel.</p>
     {locked && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800"> Appel validé et verrouillé. Aucune modification possible.</p>}

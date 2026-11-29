@@ -27,12 +27,21 @@ export function StudentAttendanceTable({
   initialAbsences: AttendanceRowItem[];
 }) {
   const [filter, setFilter] = useState<"ALL" | "UNJUSTIFIED" | "JUSTIFIED">("ALL");
+  const [week, setWeek] = useState("");
+  const [subject, setSubject] = useState("");
 
   const absences = initialAbsences;
+  const subjects = [...new Set(absences.map(item => item.subjectName))].sort();
+  function weekStart(date: string | Date) {
+    const monday = new Date(date);
+    monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+    return monday.toISOString().slice(0, 10);
+  }
+  const weeks = [...new Set(absences.map(item => weekStart(item.date)))].sort().reverse();
 
   const totalCount = absences.length;
   const unjustifiedCount = absences.filter(
-    (a) => !a.justified && a.status !== "EXCUSED" && a.justificationStatus !== "JUSTIFIE_VALIDE"
+    (a) => a.status === "ABSENT" && !a.justified && !["JUSTIFIE_VALIDE", "EN_ATTENTE_VALIDATION"].includes(a.justificationStatus ?? "")
   ).length;
   const pendingCount = absences.filter(
     (a) => a.justificationStatus === "EN_ATTENTE_VALIDATION"
@@ -42,37 +51,29 @@ export function StudentAttendanceTable({
   ).length;
 
   const filteredAbsences = absences.filter((item) => {
+    if (week && weekStart(item.date) !== week || subject && item.subjectName !== subject) return false;
     const isJustified =
       item.justified ||
       item.status === "EXCUSED" ||
       item.justificationStatus === "JUSTIFIE_VALIDE";
 
-    if (filter === "UNJUSTIFIED") return !isJustified;
+    if (filter === "UNJUSTIFIED") return item.status === "ABSENT" && !isJustified && item.justificationStatus !== "EN_ATTENTE_VALIDATION";
     if (filter === "JUSTIFIED") return isJustified;
     return true;
   });
 
   return (
     <div className="space-y-6">
-      {/* ℹ Bandeau d'information réglementaire */}
-      <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4 text-[#002b5b] shadow-xs">
-        <div className="flex items-start gap-3">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#002b5b] text-base text-white">
-            </span>
-          <div className="space-y-1 text-xs">
-            <h3 className="font-bold text-[#002b5b] text-sm">
-              Justification des absences : Réservée aux parents
-            </h3>
-            <p className="leading-relaxed text-[#4b6485]">
-              Conformément au règlement intérieur de l&apos;établissement, <strong>seuls les parents ou représentants légaux</strong> sont habilités à transmettre un justificatif (certificat médical, motif familial, etc.) depuis leur <strong>espace Parent</strong>.
-            </p>
-            <p className="text-[11px] text-[#4b6485]">
-              Si vous constatez une absence non justifiée ci-dessous, veuillez inviter vos parents à se connecter à leur portail pour déposer la pièce requise.
-            </p>
-          </div>
-        </div>
+      <div className="flex flex-wrap gap-3">
+        <label>Semaine <select value={week} onChange={event => setWeek(event.target.value)} className="rounded border p-1">
+          <option value="">Toutes les semaines</option>
+          {weeks.map(day => <option key={day} value={day}>Du {day.split("-").reverse().join("/")}</option>)}
+        </select></label>
+        <label>Matière <select value={subject} onChange={event => setSubject(event.target.value)} className="rounded border p-1">
+          <option value="">Toutes les matières</option>
+          {subjects.map(name => <option key={name}>{name}</option>)}
+        </select></label>
       </div>
-
       {/* Cartes de statistiques rapides */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-xl border border-line bg-white p-4 shadow-xs">
@@ -190,7 +191,7 @@ export function StudentAttendanceTable({
                       </p>
                     </div>
                     <div>
-                      {isApproved ? (
+                      {item.status === "LATE" ? "Retard" : isApproved ? (
                         <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 border border-emerald-200">
                            Justifiée
                         </span>
@@ -211,13 +212,13 @@ export function StudentAttendanceTable({
                   </div>
 
                   <div className="text-xs">
-                    {isApproved ? (
+                    {item.status === "LATE" ? (item.reason || "—") : isApproved ? (
                       <p className="font-semibold text-emerald-700 bg-emerald-50/60 rounded-lg px-3 py-2 border border-emerald-200">
-                         {item.reason || "Justifiée par les parents"}
+                         {item.reason || "Justificatif accepté"}
                       </p>
                     ) : isPendingVal ? (
                       <p className="font-semibold text-amber-800 bg-amber-50/60 rounded-lg px-3 py-2 border border-amber-200">
-                        Justificatif transmis par vos parents. En cours de vérification par l&apos;administration.
+                        Justificatif transmis. En cours de vérification par l&apos;administration.
                       </p>
                     ) : isRejected ? (
                       <p className="font-semibold text-rose-700 bg-rose-50/60 rounded-lg px-3 py-2 border border-rose-200">
@@ -227,10 +228,10 @@ export function StudentAttendanceTable({
                       <div className="rounded-lg bg-rose-50/60 p-3 text-rose-700 border border-rose-200">
                         <p className="font-bold flex items-center gap-1.5">
                           <span></span>
-                          <span>À faire justifier par vos parents</span>
+                          <span>Justificatif à déposer</span>
                         </p>
                         <p className="text-[11px] mt-0.5 text-rose-600">
-                          Veuillez demander à un parent de déposer un justificatif depuis son compte.
+                            <a href="#depot-justificatif" className="underline">Ouvrir le formulaire de dépôt</a>
                         </p>
                       </div>
                     )}
@@ -291,7 +292,7 @@ export function StudentAttendanceTable({
                         </Td>
 
                         <Td>
-                          {isApproved ? (
+                          {item.status === "LATE" ? "Retard" : isApproved ? (
                             <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
                                Justifiée
                             </span>
@@ -311,13 +312,13 @@ export function StudentAttendanceTable({
                         </Td>
 
                         <Td>
-                          {isApproved ? (
+                          {item.status === "LATE" ? (item.reason || "—") : isApproved ? (
                             <div className="text-xs font-semibold text-emerald-700">
-                               {item.reason || "Justifiée par les parents"}
+                               {item.reason || "Justificatif accepté"}
                             </div>
                           ) : isPendingVal ? (
                             <div className="text-xs font-medium text-amber-800">
-                              Justificatif transmis par vos parents (en cours de vérification)
+                              Justificatif transmis (en cours de vérification)
                             </div>
                           ) : isRejected ? (
                             <div className="text-xs font-semibold text-rose-700">
@@ -325,7 +326,7 @@ export function StudentAttendanceTable({
                             </div>
                           ) : (
                             <div className="text-xs text-rose-600 font-medium">
-                              À faire justifier par vos parents via leur espace Parent
+                              Justificatif à déposer
                             </div>
                           )}
                         </Td>

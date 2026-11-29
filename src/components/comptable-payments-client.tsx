@@ -479,15 +479,15 @@ export function ComptablePaymentsClient({
 
       {/* MODAL 1: REÇU OFFICIEL PDF IMPRIMABLE */}
       {activeReceipt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div id="printable-receipt" className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-xs">
+          <div id="printable-receipt" className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl space-y-5 sm:space-y-6">
             {/* Header Reçu */}
             <div className="flex items-start justify-between pb-4 border-b border-slate-200">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
                   Reçu de Paiement Officiel Certifié
                 </span>
-                <h3 className="text-lg font-black text-[#002b5b] mt-1">
+                <h3 className="text-base sm:text-lg font-black text-[#002b5b] mt-1">
                   {schoolName}
                 </h3>
                 <p className="text-xs text-slate-500 font-mono">
@@ -497,9 +497,12 @@ export function ComptablePaymentsClient({
               <button
                 type="button"
                 onClick={() => setActiveReceipt(null)}
-                className="text-slate-400 hover:text-slate-700 text-lg font-bold"
+                className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition"
+                aria-label="Fermer"
               >
-                
+                <svg className="w-5 h-5 stroke-current fill-none" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
 
@@ -585,8 +588,8 @@ export function ComptablePaymentsClient({
 
       {/* MODAL 2: ANNULATION MOTIVÉE / ÉMISSION D'AVOIR (Règle d'inaltérabilité) */}
       {cancelModalPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-2 text-rose-700">
               <h3 className="font-bold text-sm">
                 Émettre un Avoir / Annuler la transaction

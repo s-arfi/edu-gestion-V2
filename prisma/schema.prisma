@@ -223,6 +223,7 @@ model Class {
   trackId   String?
   name      String
   level     String?
+  filiere   String?
   capacity  Int?
   createdAt DateTime @default(now())
 
@@ -543,6 +544,22 @@ model Attendance {
 
   @@unique([studentId, date, classId])
   @@index([schoolId, studentId])
+}
+
+model AttendanceEvent {
+  id             String    @id @default(cuid())
+  schoolId       String
+  academicYearId String
+  studentId      String
+  key            String
+  type           String
+  label          String
+  occurredAt     DateTime
+  createdAt      DateTime  @default(now())
+  resolvedAt     DateTime?
+
+  @@unique([schoolId, academicYearId, studentId, key])
+  @@index([schoolId, resolvedAt, createdAt])
 }
 
 model FeeType {

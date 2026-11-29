@@ -41,10 +41,10 @@ export async function GET(
     where: { schoolId, userId: user.id },
   });
 
-  const isSchoolAdmin = membership?.role === "SCHOOL_ADMIN";
-  const isOwnerStudent = attendance.student.userId === user.id;
-  const isLinkedParent = attendance.student.parentLinks.some(
-    (link) => link.parent.userId === user.id
+  const isSchoolAdmin = membership?.role === "SCHOOL_ADMIN" || user.globalRole === "SUPER_ADMIN";
+  const isOwnerStudent = membership?.role === "STUDENT" && attendance.student.userId === user.id;
+  const isLinkedParent = membership?.role === "PARENT" && attendance.student.parentLinks.some(
+    (link) => link.parent.schoolId === schoolId && link.parent.userId === user.id
   );
 
   if (!isSchoolAdmin && !isOwnerStudent && !isLinkedParent) {

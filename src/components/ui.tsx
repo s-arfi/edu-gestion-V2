@@ -184,12 +184,15 @@ export function Th({
 export function Td({
   children,
   className,
+  colSpan,
 }: {
   children: ReactNode;
   className?: string;
+  colSpan?: number;
 }) {
   return (
     <td
+      colSpan={colSpan}
       className={cn(
         "border-b border-line/60 px-[var(--density-cell-x)] py-3.5 align-middle text-foreground",
         className

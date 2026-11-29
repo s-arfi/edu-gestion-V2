@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getTeacherWorkspace } from "@/lib/teacher";
 import { AttendanceStatus } from "@prisma/client";
 import { attendanceGate } from "@/lib/attendance-policy";
+import { refreshAttendanceEvents } from "@/lib/attendance-events";
 import { notifyParentsOfStudent, notifyUser } from "@/lib/notifications";
 
 export async function saveTeacherSession(schoolId: string, entryId: string, day: string, rows: { studentId: string; status: string }[]) {
@@ -27,11 +28,20 @@ export async function saveTeacherSession(schoolId: string, entryId: string, day:
       const locked = await tx.teacherLesson.findUnique({ where: { scheduleEntryId_date: { scheduleEntryId: entry.id, date: day } } });
       if (locked) throw new Error("Cet appel est validé et ne peut plus être modifié.");
       await tx.teacherLesson.create({ data: { scheduleEntryId: entry.id, teacherId: teacher.id, date: day } });
-      for (const row of rows) await tx.attendance.upsert({
+      for (const row of rows) {
+        const saved = await tx.attendance.upsert({
         where: { studentId_date_classId: { studentId: row.studentId, date, classId: entry.classId } },
-        create: { schoolId, studentId: row.studentId, classId: entry.classId, teacherId: teacher.id, date, status: row.status as AttendanceStatus, justified: row.status === "EXCUSED" },
-        update: { teacherId: teacher.id, status: row.status as AttendanceStatus, justified: row.status === "EXCUSED" },
-      });
+        create: { schoolId, studentId: row.studentId, classId: entry.classId, teacherId: teacher.id, subjectId: entry.subjectId, time: entry.timeSlot.startTime, date, status: row.status as AttendanceStatus, justified: row.status === "EXCUSED" },
+        update: { teacherId: teacher.id, subjectId: entry.subjectId, time: entry.timeSlot.startTime, status: row.status as AttendanceStatus, justified: row.status === "EXCUSED" },
+        });
+        await tx.auditLog.create({ data: {
+          schoolId, userId: teacher.userId, userRole: "TEACHER",
+          action: "TEACHER_SESSION_ATTENDANCE_SAVED", resourceType: "ATTENDANCE",
+          resourceId: saved.id,
+          details: JSON.stringify({ scheduleEntryId: entry.id, date: day, status: saved.status }),
+        } });
+        await refreshAttendanceEvents(tx, schoolId, row.studentId, date);
+      }
     });
 
     // Notifier immédiatement les parents et l'élève pour les absences et retards
@@ -87,6 +97,31 @@ export async function getTeacherSession(schoolId: string, entryId: string, day: 
   const records = await prisma.attendance.findMany({ where: { schoolId, teacherId: teacher.id, classId: entry.classId, date }, select: { studentId: true, status: true } });
   const locked = await prisma.teacherLesson.findUnique({ where: { scheduleEntryId_date: { scheduleEntryId: entry.id, date: day } } });
   return { records, locked: !!locked, ...attendanceGate(day, entry.timeSlot.startTime) };
+}
+
+export async function reportAttendanceError(schoolId: string, attendanceId: string, form: FormData) {
+  const teacher = await getTeacherWorkspace(schoolId);
+  const message = String(form.get("message") ?? "").trim();
+  if (!teacher || !message || message.length > 500) throw new Error("Signalement invalide.");
+  await prisma.$transaction(async tx => {
+    const row = await tx.attendance.findUnique({
+      where: { id: attendanceId, schoolId, teacherId: teacher.id },
+      include: { student: true },
+    });
+    if (!row) throw new Error("Présence inaccessible.");
+    const administrators = await tx.membership.findMany({ where: { schoolId, role: "SCHOOL_ADMIN" } });
+    await tx.notification.createMany({ data: administrators.map(({ userId }) => ({
+      schoolId, userId, type: "ATTENDANCE",
+      title: `Erreur d’appel signalée pour ${row.student.firstName} ${row.student.lastName}`,
+      message,
+      link: `/s/${schoolId}/attendance?classId=${row.classId}&date=${row.date.toISOString().slice(0, 10)}`,
+    })) });
+    await tx.auditLog.create({ data: {
+      schoolId, userId: teacher.userId, userRole: "TEACHER", action: "ATTENDANCE_ERROR_REPORTED",
+      resourceType: "ATTENDANCE", resourceId: row.id, details: message,
+    } });
+  });
+  revalidatePath(`/s/${schoolId}/teacher/students`);
 }
 
 export async function saveCourseContent(schoolId: string, assignmentId: string, form: FormData) {

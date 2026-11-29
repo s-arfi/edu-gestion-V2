@@ -98,6 +98,8 @@ export default async function SchoolLayout({
       { href: `${base}/director/bulletins`, label: "Signature des bulletins" },
       { href: `${base}/director/curriculum`, label: "Avancement des cours" },
       { href: `${base}/director/teachers`, label: "Volume horaire RH" },
+      { href: `${base}/attendance/export`, label: "Export des présences" },
+      { href: `${base}/grades/export`, label: "Export des notes" },
       { href: `${base}/audit`, label: "Audit Logs & Sécurité" },
     ];
   } else if (role === "COMPTABLE") {
@@ -116,6 +118,8 @@ export default async function SchoolLayout({
         items: [
           { href: base, label: "Tableau de bord" },
           { href: `${base}/reports`, label: "Rapports et statistiques" },
+          { href: `${base}/attendance/export`, label: "Export des présences" },
+          { href: `${base}/grades/export`, label: "Export des notes" },
         ],
       },
       {
@@ -176,12 +180,13 @@ export default async function SchoolLayout({
         : null;
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row bg-[#f4f8fc]">
+    <div className="flex min-h-screen flex-col lg:flex-row bg-[#f4f8fc]">
       <SchoolNav
         schoolId={schoolId}
         schoolName={access.school.name}
         userName={`${user.firstName} ${user.lastName}`}
         role={roleLabel}
+        rawRole={role}
         items={items}
         sections={sections}
         unreadNotificationsCount={unread}
@@ -189,8 +194,8 @@ export default async function SchoolLayout({
         notificationsHref={notificationsHref}
       />
       <div className="min-w-0 flex-1 flex flex-col">
-        {/* Barre supérieure persistante (Desktop) avec cloche de notifications en haut à droite */}
-        <header className="no-print hidden md:flex sticky top-0 z-30 h-16 w-full items-center justify-between border-b border-[#c9d7ee]/70 bg-white/80 px-6 backdrop-blur-md lg:px-10 shadow-2xs">
+        {/* Barre supérieure persistante (Desktop >= lg) avec cloche de notifications en haut à droite */}
+        <header className="no-print hidden lg:flex sticky top-0 z-30 h-16 w-full items-center justify-between border-b border-[#c9d7ee]/70 bg-white/80 px-6 backdrop-blur-md lg:px-10 shadow-2xs">
           <div className="flex items-center gap-3">
             <span className="font-bold text-sm text-[#002b5b]">
               {access.school.name}
@@ -246,7 +251,7 @@ export default async function SchoolLayout({
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 overflow-auto px-4 py-6 sm:px-6 lg:px-10">
+        <main className="min-w-0 flex-1 overflow-auto px-3.5 py-4 sm:px-6 sm:py-6 lg:px-10 pb-20 md:pb-8">
           <div className="mx-auto w-full max-w-7xl">
             <Suspense fallback={null}>
               <FlashToast />
